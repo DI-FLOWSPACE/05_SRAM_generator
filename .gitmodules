@@ -1,0 +1,18 @@
+[submodule "deps/PDKMaster"]
+	path = deps/PDKMaster
+	url = git@github.com:DI-FLOWSPACE/PDKMaster.git
+	branch = FlowSpace/dev
+[submodule "deps/c4m-flexmem"]
+	path = deps/c4m-flexmem
+	url = git@github.com:DI-FLOWSPACE/c4m-flexmem.git
+	branch = FlowSpace/dev
+[submodule "deps/c4m-pdk-ihpsg13g2"]
+	path = deps/c4m-pdk-ihpsg13g2
+	url = git@github.com:DI-FLOWSPACE/c4m-pdk-ihpsg13g2.git
+	branch = FlowSpace/dev
+[submodule "deps/pdkmaster-io-klayout"]
+	path = deps/pdkmaster-io-klayout
+	url = https://gitlab.com/Chips4Makers/pdkmaster-io-klayout.git
+[submodule "deps/c4m-flexcell"]
+	path = deps/c4m-flexcell
+	url = git@github.com:DI-FLOWSPACE/c4m-flexcell.git
