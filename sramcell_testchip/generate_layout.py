@@ -170,5 +170,10 @@ kldb = export2db(
     add_pin_label=True, textgds_layers=ihpsg13g2.textgds_layers,
 )
 kldb.write("SingleCell_TestStructures.gds", klsaveopt)
-
 os.system("ls -l SingleCell_TestStructures.gds")
+
+#
+# Write spice netlist
+with open("SingleCell_TestStructures.spi", "w") as f:
+    f.write(ihpsg13g2.netlistfab.export_circuits(circuits=top_ckt, add_subcircuits=True))
+os.system("ls -l SingleCell_TestStructures.spi")
