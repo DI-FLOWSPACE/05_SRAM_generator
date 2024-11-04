@@ -255,6 +255,23 @@ class SP6TTestStructFrame(_OnDemandCell):
             co_inst.ports["wl"],
         ))
 
+        # Unconnected pads
+        for row, col in (
+            (2, 0),
+            (6, 1),
+            (7, 0),
+            (7, 1),
+            (8, 0),
+            (8, 1),
+            (9, 0),
+            (9, 1),
+        ):
+            port_name = padframe.port_name(row=row, col=col)
+            ckt.new_net(
+                name=f"NoConn_{port_name}", external=False,
+                childports=frame_inst.ports[port_name],
+            )
+
     def _create_layout(self):
         padframe_cell = self._padframe
 
@@ -715,6 +732,17 @@ class DP8TTestStructFrame(_OnDemandCell):
             frame_inst.ports[padframe.port_name(row=8, col=1)],
             co_inst.ports["bl2"],
         ))
+
+        # Unconnected pads
+        for row, col in (
+            (9, 0),
+            (9, 1),
+        ):
+            port_name = padframe.port_name(row=row, col=col)
+            ckt.new_net(
+                name=f"NoConn_{port_name}", external=False,
+                childports=frame_inst.ports[port_name],
+            )
 
     def _create_layout(self):
         padframe_cell = self._padframe
