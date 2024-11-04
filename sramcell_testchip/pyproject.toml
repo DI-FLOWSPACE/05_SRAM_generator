@@ -22,3 +22,6 @@ dev = [
     "-e file:///${PROJECT_ROOT}/../deps/c4m-flexmem#egg=c4m-flexmem",
     "-e file:///${PROJECT_ROOT}/../deps/c4m-pdk-ihpsg13g2#egg=c4m-pdk-ihpsg13g2",
 ]
+
+[tool.pdm.scripts]
+generate = "./generate_layout.py"

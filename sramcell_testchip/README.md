@@ -41,3 +41,9 @@ Two layout files have been provided as example to base the pad frame generation 
 
 - `example_bondpad.gds`: single bondpad
 - `example_padframe.oas`: 2X10 example pad frame, design of individual pads is a little different.
+
+## The test structure generation script
+
+The script `generate_layout.py` is used to generate the test structure. It can be run though `pdm` in the following way:
+
+    % pdm generate
