@@ -31,69 +31,73 @@ testlib = _lbry.Library(name="testlib", tech=ihpsg13g2.tech)
 pad = BondPad()
 testlib.cells += pad
 
-padframe = PadFrame(bondpad=pad)
-testlib.cells += padframe
+nmos = cast(_prm.MOSFET, prims["sg13g2_lv_nmos"])
+pmos = cast(_prm.MOSFET, prims["sg13g2_lv_pmos"])
+prbound = cast(_prm.Auxiliary, prims["prBoundary"])
 
 # Nominal variation
 sp6tvar0_spec = SP6TSpecification(
     name_prefix="SP6TVar0", thin_layout=True,
-    nmos=prims["sg13g2_lv_nmos"], pmos=prims["sg13g2_lv_pmos"],
+    nmos=nmos, pmos=pmos,
     stdcelllib=ihpsg13g2.stdcelllib,
     pu_l=0.13, pu_w=0.30, pd_l=0.13, pd_w=0.30, pg_l=0.13, pg_w=0.30,
     bulkconn_in_bitcell=False, cell_toppolyconn=True,
     precharge_w=0.50, colmux_w=4.00, writedrive_w=4.00,
     wldrive_nmos_w=0.50, wldrive_pmos_w=1.00,
-    prbound=prims["prBoundary"],
+    prbound=prbound,
     rows_between_bulkconn=16,
 )
 sp6tvar0_fab = SP6TFactory(
     lib=testlib, cktfab=ihpsg13g2.cktfab, layoutfab=ihpsg13g2.layoutfab, spec=sp6tvar0_spec,
 )
 
+sp6tvar0_frame = PadFrame(label="SP00", bondpad=pad)
 sp6tvar0 = SP6TTestStructFrame(
-    name="SP6TVar0", padframe=padframe, sp6tfab=sp6tvar0_fab, rows=16, columns=8,
+    name="SP6TVar0", padframe=sp6tvar0_frame, sp6tfab=sp6tvar0_fab, rows=16, columns=8,
 )
-testlib.cells += sp6tvar0
+testlib.cells += (sp6tvar0_frame, sp6tvar0)
 
 dp8tvar0_spec = DP8TSpecification(
     name_prefix="DP8TVar0", thin_layout=True,
-    nmos=prims["sg13g2_lv_nmos"], pmos=prims["sg13g2_lv_pmos"],
+    nmos=nmos, pmos=pmos,
     stdcelllib=ihpsg13g2.stdcelllib,
     pu_l=0.13, pu_w=0.30, pd_l=0.13, pd_w=0.30, pg_l=0.13, pg_w=0.30,
     bulkconn_in_bitcell=False,
     precharge_w=0.50, colmux_w=4.00, writedrive_w=4.00,
     wldrive_nmos_w=0.50, wldrive_pmos_w=1.00,
-    prbound=prims["prBoundary"],
+    prbound=prbound,
     rows_between_bulkconn=16,
 )
 dp8tvar0_fab = DP8TFactory(
     lib=testlib, cktfab=ihpsg13g2.cktfab, layoutfab=ihpsg13g2.layoutfab, spec=dp8tvar0_spec,
 )
 
+dp8tvar0_frame = PadFrame(label="DP00", bondpad=pad)
 dp8tvar0 = DP8TTestStructFrame(
-    name="DP8TVar0", padframe=padframe, dp8tfab=dp8tvar0_fab, rows=16, columns=8,
+    name="DP8TVar0", padframe=dp8tvar0_frame, dp8tfab=dp8tvar0_fab, rows=16, columns=8,
 )
-testlib.cells += dp8tvar0
+testlib.cells += (dp8tvar0_frame, dp8tvar0)
 
 # Classic layout cell
 sp6tvar1_spec = SP6TSpecification(
     name_prefix="SP6TVar1", thin_layout=False,
-    nmos=prims["sg13g2_lv_nmos"], pmos=prims["sg13g2_lv_pmos"],
+    nmos=nmos, pmos=pmos,
     stdcelllib=ihpsg13g2.stdcelllib,
     pu_l=0.13, pu_w=0.30, pd_l=0.13, pd_w=0.30, pg_l=0.13, pg_w=0.30,
     bulkconn_in_bitcell=True, cell_toppolyconn=True,
     precharge_w=0.50, colmux_w=4.00, writedrive_w=4.00,
     wldrive_nmos_w=0.50, wldrive_pmos_w=1.00,
-    prbound=prims["prBoundary"],
+    prbound=prbound,
 )
 sp6tvar1_fab = SP6TFactory(
     lib=testlib, cktfab=ihpsg13g2.cktfab, layoutfab=ihpsg13g2.layoutfab, spec=sp6tvar1_spec,
 )
 
+sp6tvar1_frame = PadFrame(label="SP01", bondpad=pad)
 sp6tvar1 = SP6TTestStructFrame(
-    name="SP6TVar1", padframe=padframe, sp6tfab=sp6tvar1_fab, rows=8, columns=16,
+    name="SP6TVar1", padframe=sp6tvar1_frame, sp6tfab=sp6tvar1_fab, rows=8, columns=16,
 )
-testlib.cells += sp6tvar1
+testlib.cells += (sp6tvar1_frame, sp6tvar1)
 
 # Top cell
 top_fab = _fab.CellFactory(

@@ -4,8 +4,9 @@ from typing import Optional, cast
 
 from pdkmaster.technology import geometry as _geo, primitive as _prm
 from pdkmaster.design import cell as _cell
+from pdkmaster.io.klayout import geometry as _klgeo
 
-from c4m.flexmem import SP6TSpecification, SP6TFactory, DP8TSpecification, DP8TFactory
+from c4m.flexmem import SP6TFactory, DP8TFactory
 
 from c4m.pdk import ihpsg13g2
 prims = ihpsg13g2.tech.primitives
@@ -94,9 +95,14 @@ class PadFrame(_OnDemandCell):
     pitchx = 155.0
     pitchy = 125.0
 
-    def __init__(self, *, bondpad: BondPad):
-        super().__init__(name="PadFrame")
+    def __init__(self, *, label: str, bondpad: BondPad):
+        if len(label) != 4:
+            raise(ValueError(
+                f"label has to have 4 characters, not '{label}'"
+            ))
+        super().__init__(name=f"PadFrame_{label}")
 
+        self._label = label
         self._bondpad = bondpad
 
     def _create_circuit(self):
@@ -115,6 +121,8 @@ class PadFrame(_OnDemandCell):
         ckt.new_net(name="_lbl", external=False)
 
     def _create_layout(self):
+        label = self._label
+
         ckt = self.circuit
         c2l = self.new_circuit2layout()
 
@@ -142,28 +150,29 @@ class PadFrame(_OnDemandCell):
                     bb = d.bounds(prim=wire.pin, net=net, depth=1)
                     c2l.add_wire(net=net, wire=wire, shape=bb, pin=True)
 
-        # Draw recognition on top
-        # TODO: should be replaced with text label
-        def add_all(*, net, shape):
-            for prim_name in (
-                "Activ", "GatPoly",
-                *(f"Metal{n}" for n in range(1, 5 + 1)),
-                *(f"TopMetal{n}" for n in range(1, 2 + 1)),
-            ):
-                prim = cast(_prm.ConductorT, prims[prim_name])
-                c2l.add_wire(net=net, wire=prim, shape=shape)
-
+        # Add label
         net = ckt.nets["_lbl"]
-        bottom = d0.height + (self.rows - 1)*self.pitchy + 20.0
-        top = bottom + 10.0
-        left = dx
-        right = left + (self.columns - 1)*self.pitchx
-        shape = _geo.Rect(left=left, bottom=bottom, right=right, top=top)
-        add_all(net=net, shape=shape)
-        bottom += 20.0
-        top += 20.0
-        shape = _geo.Rect(left=left, bottom=bottom, right=right, top=top)
-        add_all(net=net, shape=shape)
+
+        orig = _geo.Point(x=dx, y=(d0.height + (self.rows - 1)*self.pitchy + 20.0))
+
+        shape = _klgeo.text(
+            label, mag=60.0, inv=True, bias=0.2, grid=2*ihpsg13g2.tech.grid
+        ).moved(dxy=orig)
+        prim = cast(_prm.WaferWire, prims["Activ"])
+        c2l.add_wire(net=net, wire=prim, shape=shape)
+
+        shape = _klgeo.text(label, mag=60.0, inv=True).moved(dxy=orig)
+        prim = cast(_prm.Implant, prims["pSD"])
+        c2l.add_shape_nowire(prim=prim, shape=shape)
+
+        shape = _klgeo.text(label, mag=60.0).moved(dxy=orig)
+        for prim_name in (
+            "GatPoly",
+            *(f"Metal{n}" for n in range(1, 5 + 1)),
+            *(f"TopMetal{n}" for n in range(1, 2 + 1)),
+        ):
+            prim = cast(_prm.ConductorT, prims[prim_name])
+            c2l.add_wire(net=net, wire=prim, shape=shape)
 
     def port_name(self, *, row: int, col: int):
         assert 0 <= row < self.rows
@@ -709,7 +718,6 @@ class DP8TTestStructFrame(_OnDemandCell):
 
     def _create_layout(self):
         padframe_cell = self._padframe
-        bondpad_cell = padframe_cell._bondpad
 
         w_padconn = 10.0
 
