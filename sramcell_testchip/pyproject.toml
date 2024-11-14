@@ -24,4 +24,4 @@ dev = [
 ]
 
 [tool.pdm.scripts]
-generate = "./generate_layout.py"
+generate = "./generate.sh"
