@@ -359,10 +359,63 @@ def connect_ports(*, name: str, inst: _dsgn.CellInstanceT):
                 name=f"{name}_{port.name}", external=True, childports=port,
             )
 
+s = (
+    "# Overview table of test structure variations\n"
+    "\n"
+    "| Struct | Type | w pull-down | w pull-up | w pass-gate | SRAM rules | bit cell area |\n"
+    "|--------|------|------------|----------|------------|------------|--------------|\n"
+)
 for tsframe in (*sp6t_teststructframes, *dp8t_teststructframes):
     name = tsframe.name.lower()
     inst = top_ckt.instantiate(tsframe, name=name)
     connect_ports(name=name, inst=inst)
+
+    fab = tsframe.fab
+    lib = fab.lib
+    spec = fab.spec
+
+    label = tsframe.padframe.label
+    type_ = (
+        "Old SP6T" if isinstance(fab, OldSP6TFactory)
+        else "SP6T" if isinstance(fab, SP6TFactory)
+        else "DP8T"
+    )
+    if not spec.thin_layout:
+        type_ += "Classic"
+    pd_w = spec.pd_w
+    pg_w = spec.pg_w
+    pu_w = spec.pu_w
+    rules = (
+        "regular" if lib.name=="testlib"
+        else "this" if (lib.name=="sramtestlib") and not isinstance(fab, OldSP6TFactory)
+        else "old"
+    )
+    bb = fab.bitcell().layout.boundary
+    assert bb is not None
+    area = bb.area
+
+    s += f"| {label} | {type_} | {pd_w:.02f}µm | {pu_w:.02f}µm | {pg_w:.02f}µm | {rules} | {area:.04f}µm² |\n"
+s += (
+    "\n"
+    "Columns in the table:\n"
+    "* Struct: label at top of bond pad frame\n"
+    "* Type: SRAM type and layout variation, values:\n"
+    "  * SP6T: single port cell, thin layout\n"
+    "  * Old SP6T: single port cell of existing SRAM blocks\n"
+    "  * SP6TClassic: single port cell, classic layout\n"
+    "  * DP8T: dual port cell, thin layout\n"
+    "* w pull-down, w pull-up, w pass-gate:\n"
+    "  width of resp. the pull-down, pull-up and pass-gate transistor; for all transistors\n"
+    "  the minimum length of 0.13µm has been used.\n"
+    "* SRAM rules: which rules that have been used. values:\n"
+    "  * regular: the regular rules without not using denser SRAM rules\n"
+    "  * this: proposed rules for new layout\n"
+    "  * old: rules used for cell in existing SRAM blocks\n"
+    "* bitcell area: area of the bit cell"
+)
+with open("TestStructures_table.md", "w") as f:
+    f.write(s)
+
 
 frame_pitchx = 250.0
 top_c2l = top_cell.new_circuit2layout()

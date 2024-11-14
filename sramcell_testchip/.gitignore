@@ -3,5 +3,9 @@
 *.spi
 !/old_sram_cells.gds
 
+/TestStructures_table.md
+/SRAMCellSP6T.html
+/SRAMCellDP8T.html
+
 *.lyrdb
 *.lvsdb

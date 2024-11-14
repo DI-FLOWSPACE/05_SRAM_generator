@@ -19,3 +19,7 @@ echo "Doing dummy fill"
 echo
 echo "Running DRC"
 ./run_drc.sh
+
+echo
+echo "Run cell design simulations"
+./designsim.sh
