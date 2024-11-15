@@ -1,2 +1,6 @@
 *.gds
+*.gds.gz
 *.spi
+
+*.lyrdb
+*.lvsdb
