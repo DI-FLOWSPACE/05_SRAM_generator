@@ -11,3 +11,7 @@ echo
 echo "Generating netlist and layout"
 ./generate_layout.py
 ls -l $gds $spi
+
+echo
+echo "Doing dummy fill"
+./fill_design.sh
