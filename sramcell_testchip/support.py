@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later OR GPL-2.0-or-later OR CERN-OHL-S-2.0+ OR Apache-2.0
 """Support code for the single SRAM test structures"""
-from typing import Optional, cast
+from typing import Optional, cast, Any
 
 from pdkmaster.technology import geometry as _geo, primitive as _prm
 from pdkmaster.design import cell as _cell
@@ -11,8 +11,14 @@ from c4m.flexmem import SP6TFactory, DP8TFactory
 from c4m.pdk import ihpsg13g2
 prims = ihpsg13g2.tech.primitives
 
+import pya
+pya: Any
 
-__all__ = ["BondPad", "PadFrame", "SP6TTestStructFrame", "DP8TTestStructFrame"]
+
+__all__ = [
+    "BondPad", "PadFrame", "SP6TTestStructFrame", "DP8TTestStructFrame",
+    "CellAdder",
+]
 
 
 class _OnDemandCell(_cell.OnDemandCell):
@@ -1132,3 +1138,35 @@ class DP8TTestStructFrame(_OnDemandCell):
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
             c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+
+
+class CellAdder:
+    """Class to add cell to target layout on first use"""
+
+    def __init__(self, libname, filename, target_layout, aliases=None, tech=None, firstuse_cb=None):
+        self.lib = lib = pya.Library()
+        lib.register(libname)
+        self.lib_layout = lay = lib.layout()
+        if tech is None:
+            lay.read(filename)
+        else:
+            lay.read(filename, tech.load_layout_options)
+        self.target_layout = target_layout
+        self.aliases = aliases
+        self.firstuse_cb = firstuse_cb
+
+        self._cells = {}
+
+    def __getitem__(self, name):
+        if name in self._cells:
+            return self._cells[name]
+        else:
+            alias = name if self.aliases is None else self.aliases[name]
+
+            lib_idx = self.lib_layout.cell(alias).cell_index()
+            target_idx = self.target_layout.add_lib_cell(self.lib, lib_idx)
+            if self.firstuse_cb is not None:
+                self.firstuse_cb(self.lib_layout, lib_idx, self.target_layout, target_idx)
+
+            self._cells[name] = target_idx
+            return target_idx
