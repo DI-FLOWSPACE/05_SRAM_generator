@@ -42,6 +42,7 @@ prbound = cast(_prm.Auxiliary, prims["prBoundary"])
 sramnmos = cast(_prm.MOSFET, sramprims["sg13g2_lv_nmos"])
 srampmos = cast(_prm.MOSFET, sramprims["sg13g2_lv_pmos"])
 sramprbound = cast(_prm.Auxiliary, sramprims["prBoundary"])
+sramsram = cast(_prm.Auxiliary, sramprims["SRAM"])
 
 teststructframes: List[Union[SP6TTestStructFrame, DP8TTestStructFrame]] = []
 
@@ -79,6 +80,7 @@ variations = (
     variation(0.20, 0.20, 0.15),
 )
 
+#
 # Thin layout variation with regular design rules
 for var in variations:
     pd_w = var.pd_w
@@ -139,7 +141,22 @@ for var in variations:
     testlib.cells += (dp8t_frame, dp8t_tsframe)
     teststructframes.append(dp8t_tsframe)
 
+#
 # Thin layout variation with SRAM design rules
+with_SRAM_layer = True
+def add_sram_layer(fab: Union[SP6TFactory, DP8TFactory]):
+    if with_SRAM_layer:
+        cells = (fab.bitcell(), fab.bitcell_connect_out(), fab.bulkconn())
+        if isinstance(fab, DP8TFactory):
+            cells += (
+                fab.bitcell_sharedwl(shared_wl=1),
+                fab.bitcell_sharedwl(shared_wl=2),
+            )
+        for cell in cells:
+            layout = cell.layout
+            bb = layout.bounds()
+            layout.add_shape(shape=bb, layer=sramsram, net=None)
+
 for var in variations:
     pd_w = var.pd_w
     pg_w = var.pg_w
@@ -161,7 +178,9 @@ for var in variations:
     sp6t_fab = SP6TFactory(
         lib=sramtestlib, cktfab=sramcktfab, layoutfab=sramlayoutfab, spec=sp6t_spec,
     )
+    add_sram_layer(sp6t_fab)
 
+    cell = sp6t_fab.bitcell()
     sp6t_frame = PadFrame(label=sp6t_label, bondpad=pad)
     sp6t_tsframe = SP6TTestStructFrame(
         name=sp6t_name, padframe=sp6t_frame, sp6tfab=sp6t_fab, rows=16, columns=8,
@@ -188,6 +207,7 @@ for var in variations:
     dp8t_fab = DP8TFactory(
         lib=sramtestlib, cktfab=sramcktfab, layoutfab=sramlayoutfab, spec=dp8t_spec,
     )
+    add_sram_layer(dp8t_fab)
 
     dp8t_frame = PadFrame(label=dp8t_label, bondpad=pad)
     dp8t_tsframe = DP8TTestStructFrame(
@@ -199,6 +219,7 @@ for var in variations:
     sramtestlib.cells += (dp8t_frame, dp8t_tsframe)
     teststructframes.append(dp8t_tsframe)
 
+#
 # Classic layout cell
 sp6t_name, sp6t_label = get_sp_texts()
 
