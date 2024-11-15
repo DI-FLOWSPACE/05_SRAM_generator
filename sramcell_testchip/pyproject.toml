@@ -25,3 +25,4 @@ dev = [
 
 [tool.pdm.scripts]
 generate = "./generate.sh"
+sealring = "./generate_sealring.sh"

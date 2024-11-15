@@ -4,6 +4,10 @@ cell=SingleCell_TestStructures
 gds=$cell.gds
 spi=$cell.spi
 
+echo "Creating sealring"
+./generate_sealring.sh
+
+echo
 echo "Generating netlist and layout"
 ./generate_layout.py
 ls -l $gds $spi

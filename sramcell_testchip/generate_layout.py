@@ -279,6 +279,7 @@ merge(testlib)
 
 #
 # Write the file using klayout
+um = 1000
 
 kltech = pya.Technology.technology_by_name("C4M.IHPSG13G2")
 klsaveopt = kltech.save_layout_options.dup()
@@ -288,6 +289,14 @@ kldb = export2db(
     testlib, gds_layers=ihpsg13g2.gds_layers,
     add_pin_label=True, textgds_layers=ihpsg13g2.textgds_layers,
 )
+
+sealring_lib = CellAdder("sealring_lib", "sealring.gds.gz", kldb)
+sealring_idx = sealring_lib["sealring_top"]
+sealring_cell = kldb.cell(sealring_idx)
+
+top_cell = kldb.cell("SingleCell_TestStructures")
+top_cell.insert(pya.CellInstArray(sealring_idx, pya.Trans(-70*um, -70*um)))
+
 kldb.write("SingleCell_TestStructures.gds", klsaveopt)
 
 #
