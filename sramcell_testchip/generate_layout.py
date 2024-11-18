@@ -45,7 +45,8 @@ srampmos = cast(_prm.MOSFET, sramprims["sg13g2_lv_pmos"])
 sramprbound = cast(_prm.Auxiliary, sramprims["prBoundary"])
 sramsram = cast(_prm.Auxiliary, sramprims["SRAM"])
 
-teststructframes: List[Union[SP6TTestStructFrame, DP8TTestStructFrame]] = []
+sp6t_teststructframes: List[SP6TTestStructFrame] = []
+dp8t_teststructframes: List[DP8TTestStructFrame] = []
 
 spvar = 0
 dpvar = 0
@@ -113,7 +114,7 @@ for var in variations:
     sp6t_tsframe.layout
 
     testlib.cells += (sp6t_frame, sp6t_tsframe)
-    teststructframes.append(sp6t_tsframe)
+    sp6t_teststructframes.append(sp6t_tsframe)
 
     dp8t_name, dp8t_label = get_dp_texts()
 
@@ -140,7 +141,7 @@ for var in variations:
     dp8t_tsframe.layout
 
     testlib.cells += (dp8t_frame, dp8t_tsframe)
-    teststructframes.append(dp8t_tsframe)
+    dp8t_teststructframes.append(dp8t_tsframe)
 
 #
 # Thin layout variation with SRAM design rules
@@ -190,7 +191,7 @@ for var in variations:
     sp6t_tsframe.layout
 
     sramtestlib.cells += (sp6t_frame, sp6t_tsframe)
-    teststructframes.append(sp6t_tsframe)
+    sp6t_teststructframes.append(sp6t_tsframe)
 
     dp8t_name, dp8t_label = get_dp_texts()
 
@@ -218,7 +219,7 @@ for var in variations:
     dp8t_tsframe.layout
 
     sramtestlib.cells += (dp8t_frame, dp8t_tsframe)
-    teststructframes.append(dp8t_tsframe)
+    dp8t_teststructframes.append(dp8t_tsframe)
 
 #
 # old cell
@@ -237,7 +238,7 @@ sp6t_tsframe = SP6TTestStructFrame(
 )
 
 sramtestlib.cells += (sp6t_frame, sp6t_tsframe)
-teststructframes.append(sp6t_tsframe)
+sp6t_teststructframes.append(sp6t_tsframe)
 
 #
 # Classic layout cell
@@ -263,7 +264,7 @@ sp6t_tsframe = SP6TTestStructFrame(
 )
 
 testlib.cells += (sp6t_frame, sp6t_tsframe)
-teststructframes.append(sp6t_tsframe)
+sp6t_teststructframes.append(sp6t_tsframe)
 
 # Top cell
 top_fab = _fab.CellFactory(
@@ -284,7 +285,7 @@ def connect_ports(*, name: str, inst: _dsgn.CellInstanceT):
                 name=f"{name}_{port.name}", external=True, childports=port,
             )
 
-for tsframe in teststructframes:
+for tsframe in (*sp6t_teststructframes, *dp8t_teststructframes):
     name = tsframe.name.lower()
     inst = top_ckt.instantiate(tsframe, name=name)
     connect_ports(name=name, inst=inst)
@@ -300,10 +301,16 @@ def promote_ports(*, name: str, d: _dsgn.DeviceDataT):
         for shape in d.filter_shapes(prim=passiv.pin, net=net, depth=1, split=True):
             top_c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
 
-for i, tsframe in enumerate(teststructframes):
+for i, tsframe in enumerate(sp6t_teststructframes):
     name = tsframe.name.lower()
     d = top_c2l.instlayout_data[name]
     d.place(origin=_geo.Point(x=i*frame_pitchx, y=0.0))
+    promote_ports(name=name, d=d)
+
+for i, tsframe in enumerate(dp8t_teststructframes):
+    name = tsframe.name.lower()
+    d = top_c2l.instlayout_data[name]
+    d.place(origin=_geo.Point(x=i*frame_pitchx, y=1300.0))
     promote_ports(name=name, d=d)
 
 #

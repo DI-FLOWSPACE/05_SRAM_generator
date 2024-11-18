@@ -8,4 +8,4 @@ script=$kl/tech/scripts/sealring.py
 export KLAYOUT_PATH=$kl:$kl/tech
 
 klayout -n sg13g2 -zz -r $script \
-        -rd height=7620.0 -rd width=1395.0 -rd output=sealring.gds.gz
+        -rd height=4120.0 -rd width=2690.0 -rd output=sealring.gds.gz
