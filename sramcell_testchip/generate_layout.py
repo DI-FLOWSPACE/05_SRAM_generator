@@ -24,6 +24,7 @@ import pya
 pya: Any
 
 from support import *
+from oldsram import *
 
 
 #
@@ -220,6 +221,25 @@ for var in variations:
     teststructframes.append(dp8t_tsframe)
 
 #
+# old cell
+sp6t_name, sp6t_label = get_sp_texts()
+
+sp6t_fab = OldSP6TFactory(lib=sramtestlib)
+
+oldbitcell_bb = sp6t_fab.bitcell().layout.boundary
+assert oldbitcell_bb is not None
+oldbulkconn_bb = sp6t_fab.bulkconn().layout.boundary
+assert oldbulkconn_bb is not None
+
+sp6t_frame = PadFrame(label=sp6t_label, bondpad=pad)
+sp6t_tsframe = SP6TTestStructFrame(
+    name=sp6t_name, padframe=sp6t_frame, sp6tfab=sp6t_fab, rows=16, columns=8,
+)
+
+sramtestlib.cells += (sp6t_frame, sp6t_tsframe)
+teststructframes.append(sp6t_tsframe)
+
+#
 # Classic layout cell
 sp6t_name, sp6t_label = get_sp_texts()
 
@@ -299,25 +319,48 @@ for cell in testlib.cells:
 merge(testlib)
 
 #
-# Write the file using klayout
+# post processing using klayout and export as gds
 um = 1000
 
-kltech = pya.Technology.technology_by_name("C4M.IHPSG13G2")
-klsaveopt = kltech.save_layout_options.dup()
-klsaveopt.write_context_info = False
-
+# test structures
 kldb = export2db(
     testlib, gds_layers=ihpsg13g2.gds_layers,
     add_pin_label=True, textgds_layers=ihpsg13g2.textgds_layers,
 )
 
+# sealring
 sealring_lib = CellAdder("sealring_lib", "sealring.gds.gz", kldb)
 sealring_idx = sealring_lib["sealring_top"]
-sealring_cell = kldb.cell(sealring_idx)
 
 top_cell = kldb.cell("SingleCell_TestStructures")
 top_cell.insert(pya.CellInstArray(sealring_idx, pya.Trans(-70*um, -70*um)))
 
+# insert old SRAM cells in wrappers
+oldcells_lib = CellAdder("oldcells_lib", "old_sram_cells.gds", kldb)
+
+bitcell = kldb.cell("OldSP6TCell")
+oldbitcell_idx = oldcells_lib["RM_IHPSG13_1P_BITKIT_CELL"]
+bitcell.insert(pya.CellInstArray(
+    oldbitcell_idx, pya.Trans(oldbitcell_bb.center.x*um, oldbitcell_bb.center.y*um),
+))
+
+bitcellco = kldb.cell("OldSP6TCellConnectOut")
+oldbitcellnowl_idx = oldcells_lib["RM_IHPSG13_1P_BITKIT_CELL_NOWL"]
+bitcellco.insert(pya.CellInstArray(
+    oldbitcellnowl_idx, pya.Trans(oldbitcell_bb.center.x*um, oldbitcell_bb.center.y*um),
+))
+
+bulkconn = kldb.cell("OldSP6TBulkConn")
+oldbulkconn_idx = oldcells_lib["RM_IHPSG13_1P_BITKIT_TAP"]
+bulkconn.insert(pya.CellInstArray(
+    oldbulkconn_idx, pya.Trans(oldbulkconn_bb.center.x*um, oldbulkconn_bb.center.y*um),
+))
+
+
+# write gds
+kltech = pya.Technology.technology_by_name("C4M.IHPSG13G2")
+klsaveopt = kltech.save_layout_options.dup()
+klsaveopt.write_context_info = False
 kldb.write("SingleCell_TestStructures.gds", klsaveopt)
 
 #

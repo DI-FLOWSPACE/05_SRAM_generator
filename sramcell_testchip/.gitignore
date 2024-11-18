@@ -1,6 +1,7 @@
 *.gds
 *.gds.gz
 *.spi
+!/old_sram_cells.gds
 
 *.lyrdb
 *.lvsdb
