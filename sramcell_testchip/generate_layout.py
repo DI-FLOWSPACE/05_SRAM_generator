@@ -118,7 +118,7 @@ for var in variations:
 
     sp6t_frame = PadFrame(label=sp6t_label, bondpad=pad)
     sp6t_tsframe = SP6TTestStructFrame(
-        name=sp6t_name, padframe=sp6t_frame, sp6tfab=sp6t_fab, rows=16, columns=8,
+        name=sp6t_name, padframe=sp6t_frame, fab=sp6t_fab, rows=16, columns=8,
     )
     # Generate the layout
     sp6t_tsframe.layout
@@ -145,7 +145,7 @@ for var in variations:
 
     dp8t_frame = PadFrame(label=dp8t_label, bondpad=pad)
     dp8t_tsframe = DP8TTestStructFrame(
-        name=dp8t_name, padframe=dp8t_frame, dp8tfab=dp8t_fab, rows=16, columns=8,
+        name=dp8t_name, padframe=dp8t_frame, fab=dp8t_fab, rows=16, columns=8,
     )
     # Generate the layout
     dp8t_tsframe.layout
@@ -195,7 +195,7 @@ for var in variations:
     cell = sp6t_fab.bitcell()
     sp6t_frame = PadFrame(label=sp6t_label, bondpad=pad)
     sp6t_tsframe = SP6TTestStructFrame(
-        name=sp6t_name, padframe=sp6t_frame, sp6tfab=sp6t_fab, rows=16, columns=8,
+        name=sp6t_name, padframe=sp6t_frame, fab=sp6t_fab, rows=16, columns=8,
     )
     # Generate the layout
     sp6t_tsframe.layout
@@ -223,7 +223,7 @@ for var in variations:
 
     dp8t_frame = PadFrame(label=dp8t_label, bondpad=pad)
     dp8t_tsframe = DP8TTestStructFrame(
-        name=dp8t_name, padframe=dp8t_frame, dp8tfab=dp8t_fab, rows=16, columns=8,
+        name=dp8t_name, padframe=dp8t_frame, fab=dp8t_fab, rows=16, columns=8,
     )
     # Generate the layout
     dp8t_tsframe.layout
@@ -308,7 +308,7 @@ assert oldbulkconn_bb is not None
 
 sp6t_frame = PadFrame(label=sp6t_label, bondpad=pad)
 sp6t_tsframe = SP6TTestStructFrame(
-    name=sp6t_name, padframe=sp6t_frame, sp6tfab=sp6t_fab, rows=16, columns=8,
+    name=sp6t_name, padframe=sp6t_frame, fab=sp6t_fab, rows=16, columns=8,
 )
 
 sramtestlib.cells += (sp6t_frame, sp6t_tsframe)
@@ -334,7 +334,7 @@ sp6t_fab = SP6TFactory(
 
 sp6t_frame = PadFrame(label=sp6t_label, bondpad=pad)
 sp6t_tsframe = SP6TTestStructFrame(
-    name=sp6t_name, padframe=sp6t_frame, sp6tfab=sp6t_fab, rows=8, columns=16,
+    name=sp6t_name, padframe=sp6t_frame, fab=sp6t_fab, rows=8, columns=16,
 )
 
 testlib.cells += (sp6t_frame, sp6t_tsframe)

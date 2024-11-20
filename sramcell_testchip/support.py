@@ -111,6 +111,13 @@ class PadFrame(_OnDemandCell):
         self._label = label
         self._bondpad = bondpad
 
+    @property
+    def label(self) -> str:
+        return self._label
+    @property
+    def bondpad(self) -> BondPad:
+        return self._bondpad
+
     def _create_circuit(self):
         bondpad = self._bondpad
 
@@ -189,13 +196,26 @@ class PadFrame(_OnDemandCell):
 class SP6TTestStructFrame(_OnDemandCell):
     def __init__(self, *,
         name: str, padframe: PadFrame,
-        sp6tfab: SP6TFactory, rows: int, columns: int,
+        fab: SP6TFactory, rows: int, columns: int,
     ):
         super().__init__(name=name)
         self._padframe = padframe
-        self._fab = sp6tfab
+        self._fab = fab
         self._rows = rows
         self._columns = columns
+
+    @property
+    def padframe(self) -> PadFrame:
+        return self._padframe
+    @property
+    def fab(self) -> SP6TFactory:
+        return self._fab
+    @property
+    def rows(self) -> int:
+        return self._rows
+    @property
+    def columns(self) -> int:
+        return self._columns
 
     def _create_circuit(self):
         padframe = self._padframe
@@ -643,13 +663,26 @@ class SP6TTestStructFrame(_OnDemandCell):
 class DP8TTestStructFrame(_OnDemandCell):
     def __init__(self, *,
         name: str, padframe: PadFrame,
-        dp8tfab: DP8TFactory, rows: int, columns: int,
+        fab: DP8TFactory, rows: int, columns: int,
     ):
         super().__init__(name=name)
         self._padframe = padframe
-        self._fab = dp8tfab
+        self._fab = fab
         self._rows = rows
         self._columns = columns
+
+    @property
+    def padframe(self) -> PadFrame:
+        return self._padframe
+    @property
+    def fab(self) -> DP8TFactory:
+        return self._fab
+    @property
+    def rows(self) -> int:
+        return self._rows
+    @property
+    def columns(self) -> int:
+        return self._columns
 
     def _create_circuit(self):
         padframe = self._padframe
