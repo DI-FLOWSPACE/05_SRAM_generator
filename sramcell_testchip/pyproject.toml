@@ -21,8 +21,10 @@ dev = [
     "-e file:///${PROJECT_ROOT}/../deps/c4m-flexcell#egg=c4m-flexcell",
     "-e file:///${PROJECT_ROOT}/../deps/c4m-flexmem#egg=c4m-flexmem",
     "-e file:///${PROJECT_ROOT}/../deps/c4m-pdk-ihpsg13g2#egg=c4m-pdk-ihpsg13g2",
+    "docopt>=0.6.2",
 ]
 
 [tool.pdm.scripts]
 generate = "./generate.sh"
 sealring = "./generate_sealring.sh"
+drc = "./run_drc.sh"
