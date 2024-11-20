@@ -13,10 +13,14 @@ from pdkmaster.io.klayout import merge, export2db
 from c4m.flexmem import SP6TSpecification, SP6TFactory, DP8TSpecification, DP8TFactory
 
 from c4m.pdk import ihpsg13g2
-# from c4m.pdk.ihpsg13g2 import tech, cktfab, layoutfab
-from c4m.pdk.ihpsg13g2 import tech, cktfab, layoutfab, sramtech, sramcktfab, sramlayoutfab
+from c4m.pdk.ihpsg13g2 import (
+    tech, cktfab, layoutfab,
+    sramtech, sramcktfab, sramlayoutfab,
+    oldsramtech, oldsramcktfab, oldsramlayoutfab,
+)
 prims = tech.primitives
 sramprims = sramtech.primitives
+oldsramprims = oldsramtech.primitives
 
 passiv = cast(_prm.PadOpening, prims["Passiv"])
 
@@ -32,6 +36,7 @@ from oldsram import *
 
 testlib = _lbry.Library(name="testlib", tech=tech)
 sramtestlib = _lbry.Library(name="sramtestlib", tech=sramtech)
+oldsramtestlib = _lbry.Library(name="oldsramtestlib", tech=oldsramtech)
 
 pad = BondPad()
 testlib.cells += pad
@@ -44,6 +49,11 @@ sramnmos = cast(_prm.MOSFET, sramprims["sg13g2_lv_nmos"])
 srampmos = cast(_prm.MOSFET, sramprims["sg13g2_lv_pmos"])
 sramprbound = cast(_prm.Auxiliary, sramprims["prBoundary"])
 sramsram = cast(_prm.Auxiliary, sramprims["SRAM"])
+
+oldsramnmos = cast(_prm.MOSFET, oldsramprims["sg13g2_lv_nmos"])
+oldsrampmos = cast(_prm.MOSFET, oldsramprims["sg13g2_lv_pmos"])
+oldsramprbound = cast(_prm.Auxiliary, sramprims["prBoundary"])
+oldsramsram = cast(_prm.Auxiliary, sramprims["SRAM"])
 
 sp6t_teststructframes: List[SP6TTestStructFrame] = []
 dp8t_teststructframes: List[DP8TTestStructFrame] = []
@@ -146,7 +156,7 @@ for var in variations:
 #
 # Thin layout variation with SRAM design rules
 with_SRAM_layer = True
-def add_sram_layer(fab: Union[SP6TFactory, DP8TFactory]):
+def add_sram_layer(fab: Union[SP6TFactory, DP8TFactory], sramlayer):
     if with_SRAM_layer:
         cells = (fab.bitcell(), fab.bitcell_connect_out(), fab.bulkconn())
         if isinstance(fab, DP8TFactory):
@@ -157,7 +167,7 @@ def add_sram_layer(fab: Union[SP6TFactory, DP8TFactory]):
         for cell in cells:
             layout = cell.layout
             bb = layout.bounds()
-            layout.add_shape(shape=bb, layer=sramsram, net=None)
+            layout.add_shape(shape=bb, layer=sramlayer, net=None)
 
 for var in variations:
     pd_w = var.pd_w
@@ -180,7 +190,7 @@ for var in variations:
     sp6t_fab = SP6TFactory(
         lib=sramtestlib, cktfab=sramcktfab, layoutfab=sramlayoutfab, spec=sp6t_spec,
     )
-    add_sram_layer(sp6t_fab)
+    add_sram_layer(sp6t_fab, sramsram)
 
     cell = sp6t_fab.bitcell()
     sp6t_frame = PadFrame(label=sp6t_label, bondpad=pad)
@@ -209,7 +219,7 @@ for var in variations:
     dp8t_fab = DP8TFactory(
         lib=sramtestlib, cktfab=sramcktfab, layoutfab=sramlayoutfab, spec=dp8t_spec,
     )
-    add_sram_layer(dp8t_fab)
+    add_sram_layer(dp8t_fab, sramsram)
 
     dp8t_frame = PadFrame(label=dp8t_label, bondpad=pad)
     dp8t_tsframe = DP8TTestStructFrame(
@@ -219,6 +229,70 @@ for var in variations:
     dp8t_tsframe.layout
 
     sramtestlib.cells += (dp8t_frame, dp8t_tsframe)
+    dp8t_teststructframes.append(dp8t_tsframe)
+
+#
+# Thin layout variation with old SRAM design rules
+for var in variations:
+    pd_w = var.pd_w
+    pg_w = var.pg_w
+    pu_w = var.pu_w
+
+    sp6t_name, sp6t_label = get_sp_texts()
+
+    sp6t_spec = SP6TSpecification(
+        name_prefix=sp6t_name, thin_layout=True,
+        nmos=oldsramnmos, pmos=oldsrampmos,
+        stdcelllib=ihpsg13g2.stdcelllib,
+        pu_l=0.13, pu_w=pu_w, pd_l=0.13, pd_w=pd_w, pg_l=0.13, pg_w=pg_w,
+        bulkconn_in_bitcell=False, cell_toppolyconn=True,
+        precharge_w=0.50, colmux_w=4.00, writedrive_w=4.00,
+        wldrive_nmos_w=0.50, wldrive_pmos_w=1.00,
+        prbound=oldsramprbound,
+        rows_between_bulkconn=16,
+    )
+    sp6t_fab = SP6TFactory(
+        lib=oldsramtestlib, cktfab=oldsramcktfab, layoutfab=oldsramlayoutfab, spec=sp6t_spec,
+    )
+    add_sram_layer(sp6t_fab, oldsramsram)
+
+    cell = sp6t_fab.bitcell()
+    sp6t_frame = PadFrame(label=sp6t_label, bondpad=pad)
+    sp6t_tsframe = SP6TTestStructFrame(
+        name=sp6t_name, padframe=sp6t_frame, fab=sp6t_fab, rows=16, columns=8,
+    )
+    # Generate the layout
+    sp6t_tsframe.layout
+
+    oldsramtestlib.cells += (sp6t_frame, sp6t_tsframe)
+    sp6t_teststructframes.append(sp6t_tsframe)
+
+    dp8t_name, dp8t_label = get_dp_texts()
+
+    dp8t_spec = DP8TSpecification(
+        name_prefix=dp8t_name, thin_layout=True,
+        nmos=oldsramnmos, pmos=oldsrampmos,
+        stdcelllib=ihpsg13g2.stdcelllib,
+        pu_l=0.13, pu_w=pu_w, pd_l=0.13, pd_w=pd_w, pg_l=0.13, pg_w=pg_w,
+        bulkconn_in_bitcell=False,
+        precharge_w=0.50, colmux_w=4.00, writedrive_w=4.00,
+        wldrive_nmos_w=0.50, wldrive_pmos_w=1.00,
+        prbound=oldsramprbound,
+        rows_between_bulkconn=16,
+    )
+    dp8t_fab = DP8TFactory(
+        lib=oldsramtestlib, cktfab=oldsramcktfab, layoutfab=oldsramlayoutfab, spec=dp8t_spec,
+    )
+    add_sram_layer(dp8t_fab, oldsramsram)
+
+    dp8t_frame = PadFrame(label=dp8t_label, bondpad=pad)
+    dp8t_tsframe = DP8TTestStructFrame(
+        name=dp8t_name, padframe=dp8t_frame, fab=dp8t_fab, rows=16, columns=8,
+    )
+    # Generate the layout
+    dp8t_tsframe.layout
+
+    oldsramtestlib.cells += (dp8t_frame, dp8t_tsframe)
     dp8t_teststructframes.append(dp8t_tsframe)
 
 #
@@ -317,13 +391,10 @@ for i, tsframe in enumerate(dp8t_teststructframes):
 # merge shapes
 
 # first be sure all layout were generated
-for cell in sramtestlib.cells:
-    cell.layout
-merge(sramtestlib)
-# first be sure all layout were generated
-for cell in testlib.cells:
-    cell.layout
-merge(testlib)
+for lib in (testlib, sramtestlib, oldsramtestlib):
+    for cell in lib.cells:
+        cell.layout
+    merge(lib)
 
 #
 # post processing using klayout and export as gds
