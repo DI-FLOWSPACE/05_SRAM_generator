@@ -23,3 +23,7 @@ echo "Running DRC"
 echo
 echo "Run cell design simulations"
 ./designsim.sh
+
+echo
+echo "Copying files"
+./copy.sh
