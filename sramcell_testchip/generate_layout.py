@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later OR GPL-2.0-or-later OR CERN-OHL-S-2.0+ OR Apache-2.0
 """This is the script to generate the layout of the single cell test structures. This file
 is planned to be submitted on Nov.'24 tape-out run of IHP SG13G2."""
-from typing import Any, cast
-import os
+from dataclasses import dataclass
+from typing import List, Union, Any, cast
 
 from pdkmaster.technology import geometry as _geo, primitive as _prm
 from pdkmaster import design as _dsgn
@@ -13,7 +13,10 @@ from pdkmaster.io.klayout import merge, export2db
 from c4m.flexmem import SP6TSpecification, SP6TFactory, DP8TSpecification, DP8TFactory
 
 from c4m.pdk import ihpsg13g2
-prims = ihpsg13g2.tech.primitives
+# from c4m.pdk.ihpsg13g2 import tech, cktfab, layoutfab
+from c4m.pdk.ihpsg13g2 import tech, cktfab, layoutfab, sramtech, sramcktfab, sramlayoutfab
+prims = tech.primitives
+sramprims = sramtech.primitives
 
 passiv = cast(_prm.PadOpening, prims["Passiv"])
 
@@ -26,7 +29,8 @@ from support import *
 #
 # Generate library with test structures
 
-testlib = _lbry.Library(name="testlib", tech=ihpsg13g2.tech)
+testlib = _lbry.Library(name="testlib", tech=tech)
+sramtestlib = _lbry.Library(name="sramtestlib", tech=sramtech)
 
 pad = BondPad()
 testlib.cells += pad
@@ -35,52 +39,171 @@ nmos = cast(_prm.MOSFET, prims["sg13g2_lv_nmos"])
 pmos = cast(_prm.MOSFET, prims["sg13g2_lv_pmos"])
 prbound = cast(_prm.Auxiliary, prims["prBoundary"])
 
-# Nominal variation
-sp6tvar0_spec = SP6TSpecification(
-    name_prefix="SP6TVar0", thin_layout=True,
-    nmos=nmos, pmos=pmos,
-    stdcelllib=ihpsg13g2.stdcelllib,
-    pu_l=0.13, pu_w=0.30, pd_l=0.13, pd_w=0.30, pg_l=0.13, pg_w=0.30,
-    bulkconn_in_bitcell=False, cell_toppolyconn=True,
-    precharge_w=0.50, colmux_w=4.00, writedrive_w=4.00,
-    wldrive_nmos_w=0.50, wldrive_pmos_w=1.00,
-    prbound=prbound,
-    rows_between_bulkconn=16,
-)
-sp6tvar0_fab = SP6TFactory(
-    lib=testlib, cktfab=ihpsg13g2.cktfab, layoutfab=ihpsg13g2.layoutfab, spec=sp6tvar0_spec,
+sramnmos = cast(_prm.MOSFET, sramprims["sg13g2_lv_nmos"])
+srampmos = cast(_prm.MOSFET, sramprims["sg13g2_lv_pmos"])
+sramprbound = cast(_prm.Auxiliary, sramprims["prBoundary"])
+
+teststructframes: List[Union[SP6TTestStructFrame, DP8TTestStructFrame]] = []
+
+spvar = 0
+dpvar = 0
+def get_sp_texts():
+    global spvar
+    name = f"SP6TVar{spvar}"
+    label = f"SP{spvar:02d}"
+    spvar += 1
+    print(f"Generating {name}")
+    return (name, label)
+def get_dp_texts():
+    global dpvar
+    name = f"DP8TVar{dpvar}"
+    label = f"DP{dpvar:02d}"
+    dpvar += 1
+    print(f"Generating {name}")
+    return (name, label)
+
+@dataclass
+class variation:
+    pd_w: float
+    pg_w: float
+    pu_w: float
+
+variations = (
+    #         pd_w  pg_w  pu_w
+    variation(0.30, 0.30, 0.30),
+    variation(0.30, 0.30, 0.20),
+    variation(0.30, 0.30, 0.15),
+    variation(0.30, 0.20, 0.20),
+    variation(0.30, 0.20, 0.15),
+    variation(0.20, 0.20, 0.20),
+    variation(0.20, 0.20, 0.15),
 )
 
-sp6tvar0_frame = PadFrame(label="SP00", bondpad=pad)
-sp6tvar0 = SP6TTestStructFrame(
-    name="SP6TVar0", padframe=sp6tvar0_frame, sp6tfab=sp6tvar0_fab, rows=16, columns=8,
-)
-testlib.cells += (sp6tvar0_frame, sp6tvar0)
+# Thin layout variation with regular design rules
+for var in variations:
+    pd_w = var.pd_w
+    pg_w = var.pg_w
+    pu_w = var.pu_w
 
-dp8tvar0_spec = DP8TSpecification(
-    name_prefix="DP8TVar0", thin_layout=True,
-    nmos=nmos, pmos=pmos,
-    stdcelllib=ihpsg13g2.stdcelllib,
-    pu_l=0.13, pu_w=0.30, pd_l=0.13, pd_w=0.30, pg_l=0.13, pg_w=0.30,
-    bulkconn_in_bitcell=False,
-    precharge_w=0.50, colmux_w=4.00, writedrive_w=4.00,
-    wldrive_nmos_w=0.50, wldrive_pmos_w=1.00,
-    prbound=prbound,
-    rows_between_bulkconn=16,
-)
-dp8tvar0_fab = DP8TFactory(
-    lib=testlib, cktfab=ihpsg13g2.cktfab, layoutfab=ihpsg13g2.layoutfab, spec=dp8tvar0_spec,
-)
+    sp6t_name, sp6t_label = get_sp_texts()
 
-dp8tvar0_frame = PadFrame(label="DP00", bondpad=pad)
-dp8tvar0 = DP8TTestStructFrame(
-    name="DP8TVar0", padframe=dp8tvar0_frame, dp8tfab=dp8tvar0_fab, rows=16, columns=8,
-)
-testlib.cells += (dp8tvar0_frame, dp8tvar0)
+    sp6t_spec = SP6TSpecification(
+        name_prefix=sp6t_name, thin_layout=True,
+        nmos=nmos, pmos=pmos,
+        stdcelllib=ihpsg13g2.stdcelllib,
+        pu_l=0.13, pu_w=pu_w, pd_l=0.13, pd_w=pd_w, pg_l=0.13, pg_w=pg_w,
+        bulkconn_in_bitcell=False, cell_toppolyconn=True,
+        precharge_w=0.50, colmux_w=4.00, writedrive_w=4.00,
+        wldrive_nmos_w=0.50, wldrive_pmos_w=1.00,
+        prbound=prbound,
+        rows_between_bulkconn=16,
+    )
+    sp6t_fab = SP6TFactory(
+        lib=testlib, cktfab=cktfab, layoutfab=layoutfab, spec=sp6t_spec,
+    )
+
+    sp6t_frame = PadFrame(label=sp6t_label, bondpad=pad)
+    sp6t_tsframe = SP6TTestStructFrame(
+        name=sp6t_name, padframe=sp6t_frame, sp6tfab=sp6t_fab, rows=16, columns=8,
+    )
+    # Generate the layout
+    sp6t_tsframe.layout
+
+    testlib.cells += (sp6t_frame, sp6t_tsframe)
+    teststructframes.append(sp6t_tsframe)
+
+    dp8t_name, dp8t_label = get_dp_texts()
+
+    dp8t_spec = DP8TSpecification(
+        name_prefix=dp8t_name, thin_layout=True,
+        nmos=nmos, pmos=pmos,
+        stdcelllib=ihpsg13g2.stdcelllib,
+        pu_l=0.13, pu_w=pu_w, pd_l=0.13, pd_w=pd_w, pg_l=0.13, pg_w=pg_w,
+        bulkconn_in_bitcell=False,
+        precharge_w=0.50, colmux_w=4.00, writedrive_w=4.00,
+        wldrive_nmos_w=0.50, wldrive_pmos_w=1.00,
+        prbound=prbound,
+        rows_between_bulkconn=16,
+    )
+    dp8t_fab = DP8TFactory(
+        lib=testlib, cktfab=cktfab, layoutfab=layoutfab, spec=dp8t_spec,
+    )
+
+    dp8t_frame = PadFrame(label=dp8t_label, bondpad=pad)
+    dp8t_tsframe = DP8TTestStructFrame(
+        name=dp8t_name, padframe=dp8t_frame, dp8tfab=dp8t_fab, rows=16, columns=8,
+    )
+    # Generate the layout
+    dp8t_tsframe.layout
+
+    testlib.cells += (dp8t_frame, dp8t_tsframe)
+    teststructframes.append(dp8t_tsframe)
+
+# Thin layout variation with SRAM design rules
+for var in variations:
+    pd_w = var.pd_w
+    pg_w = var.pg_w
+    pu_w = var.pu_w
+
+    sp6t_name, sp6t_label = get_sp_texts()
+
+    sp6t_spec = SP6TSpecification(
+        name_prefix=sp6t_name, thin_layout=True,
+        nmos=sramnmos, pmos=srampmos,
+        stdcelllib=ihpsg13g2.stdcelllib,
+        pu_l=0.13, pu_w=pu_w, pd_l=0.13, pd_w=pd_w, pg_l=0.13, pg_w=pg_w,
+        bulkconn_in_bitcell=False, cell_toppolyconn=True,
+        precharge_w=0.50, colmux_w=4.00, writedrive_w=4.00,
+        wldrive_nmos_w=0.50, wldrive_pmos_w=1.00,
+        prbound=sramprbound,
+        rows_between_bulkconn=16,
+    )
+    sp6t_fab = SP6TFactory(
+        lib=sramtestlib, cktfab=sramcktfab, layoutfab=sramlayoutfab, spec=sp6t_spec,
+    )
+
+    sp6t_frame = PadFrame(label=sp6t_label, bondpad=pad)
+    sp6t_tsframe = SP6TTestStructFrame(
+        name=sp6t_name, padframe=sp6t_frame, sp6tfab=sp6t_fab, rows=16, columns=8,
+    )
+    # Generate the layout
+    sp6t_tsframe.layout
+
+    sramtestlib.cells += (sp6t_frame, sp6t_tsframe)
+    teststructframes.append(sp6t_tsframe)
+
+    dp8t_name, dp8t_label = get_dp_texts()
+
+    dp8t_spec = DP8TSpecification(
+        name_prefix=dp8t_name, thin_layout=True,
+        nmos=sramnmos, pmos=srampmos,
+        stdcelllib=ihpsg13g2.stdcelllib,
+        pu_l=0.13, pu_w=pu_w, pd_l=0.13, pd_w=pd_w, pg_l=0.13, pg_w=pg_w,
+        bulkconn_in_bitcell=False,
+        precharge_w=0.50, colmux_w=4.00, writedrive_w=4.00,
+        wldrive_nmos_w=0.50, wldrive_pmos_w=1.00,
+        prbound=sramprbound,
+        rows_between_bulkconn=16,
+    )
+    dp8t_fab = DP8TFactory(
+        lib=sramtestlib, cktfab=sramcktfab, layoutfab=sramlayoutfab, spec=dp8t_spec,
+    )
+
+    dp8t_frame = PadFrame(label=dp8t_label, bondpad=pad)
+    dp8t_tsframe = DP8TTestStructFrame(
+        name=dp8t_name, padframe=dp8t_frame, dp8tfab=dp8t_fab, rows=16, columns=8,
+    )
+    # Generate the layout
+    dp8t_tsframe.layout
+
+    sramtestlib.cells += (dp8t_frame, dp8t_tsframe)
+    teststructframes.append(dp8t_tsframe)
 
 # Classic layout cell
-sp6tvar1_spec = SP6TSpecification(
-    name_prefix="SP6TVar1", thin_layout=False,
+sp6t_name, sp6t_label = get_sp_texts()
+
+sp6t_spec = SP6TSpecification(
+    name_prefix=sp6t_name, thin_layout=False,
     nmos=nmos, pmos=pmos,
     stdcelllib=ihpsg13g2.stdcelllib,
     pu_l=0.13, pu_w=0.30, pd_l=0.13, pd_w=0.30, pg_l=0.13, pg_w=0.30,
@@ -89,19 +212,21 @@ sp6tvar1_spec = SP6TSpecification(
     wldrive_nmos_w=0.50, wldrive_pmos_w=1.00,
     prbound=prbound,
 )
-sp6tvar1_fab = SP6TFactory(
-    lib=testlib, cktfab=ihpsg13g2.cktfab, layoutfab=ihpsg13g2.layoutfab, spec=sp6tvar1_spec,
+sp6t_fab = SP6TFactory(
+    lib=testlib, cktfab=cktfab, layoutfab=layoutfab, spec=sp6t_spec,
 )
 
-sp6tvar1_frame = PadFrame(label="SP01", bondpad=pad)
-sp6tvar1 = SP6TTestStructFrame(
-    name="SP6TVar1", padframe=sp6tvar1_frame, sp6tfab=sp6tvar1_fab, rows=8, columns=16,
+sp6t_frame = PadFrame(label=sp6t_label, bondpad=pad)
+sp6t_tsframe = SP6TTestStructFrame(
+    name=sp6t_name, padframe=sp6t_frame, sp6tfab=sp6t_fab, rows=8, columns=16,
 )
-testlib.cells += (sp6tvar1_frame, sp6tvar1)
+
+testlib.cells += (sp6t_frame, sp6t_tsframe)
+teststructframes.append(sp6t_tsframe)
 
 # Top cell
 top_fab = _fab.CellFactory(
-    lib=testlib, cktfab=ihpsg13g2.cktfab, layoutfab=ihpsg13g2.layoutfab,
+    lib=testlib, cktfab=cktfab, layoutfab=layoutfab,
     cell_class=_fab.FactoryCell,
 )
 top_cell = top_fab.new_cell(name="SingleCell_TestStructures")
@@ -118,14 +243,10 @@ def connect_ports(*, name: str, inst: _dsgn.CellInstanceT):
                 name=f"{name}_{port.name}", external=True, childports=port,
             )
 
-inst = top_ckt.instantiate(sp6tvar0, name="sp6tvar0")
-connect_ports(name="sp6tvar0", inst=inst)
-
-inst = top_ckt.instantiate(dp8tvar0, name="dp8tvar0")
-connect_ports(name="dp8tvar0", inst=inst)
-
-inst = top_ckt.instantiate(sp6tvar1, name="sp6tvar1")
-connect_ports(name="sp6tvar1", inst=inst)
+for tsframe in teststructframes:
+    name = tsframe.name.lower()
+    inst = top_ckt.instantiate(tsframe, name=name)
+    connect_ports(name=name, inst=inst)
 
 frame_pitchx = 250.0
 top_c2l = top_cell.new_circuit2layout()
@@ -138,21 +259,19 @@ def promote_ports(*, name: str, d: _dsgn.DeviceDataT):
         for shape in d.filter_shapes(prim=passiv.pin, net=net, depth=1, split=True):
             top_c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
 
-d = top_c2l.instlayout_data["sp6tvar0"]
-d.place(origin=_geo.origin)
-promote_ports(name="sp6tvar0", d=d)
-
-d = top_c2l.instlayout_data["dp8tvar0"]
-d.place(origin=_geo.Point(x=frame_pitchx, y=0.0))
-promote_ports(name="dp8tvar0", d=d)
-
-d = top_c2l.instlayout_data["sp6tvar1"]
-d.place(origin=_geo.Point(x=2*frame_pitchx, y=0.0))
-promote_ports(name="sp6tvar1", d=d)
+for i, tsframe in enumerate(teststructframes):
+    name = tsframe.name.lower()
+    d = top_c2l.instlayout_data[name]
+    d.place(origin=_geo.Point(x=i*frame_pitchx, y=0.0))
+    promote_ports(name=name, d=d)
 
 #
 # merge shapes
 
+# first be sure all layout were generated
+for cell in sramtestlib.cells:
+    cell.layout
+merge(sramtestlib)
 # first be sure all layout were generated
 for cell in testlib.cells:
     cell.layout
@@ -170,10 +289,8 @@ kldb = export2db(
     add_pin_label=True, textgds_layers=ihpsg13g2.textgds_layers,
 )
 kldb.write("SingleCell_TestStructures.gds", klsaveopt)
-os.system("ls -l SingleCell_TestStructures.gds")
 
 #
 # Write spice netlist
 with open("SingleCell_TestStructures.spi", "w") as f:
-    f.write(ihpsg13g2.netlistfab.export_circuits(circuits=top_ckt, add_subcircuits=True))
-os.system("ls -l SingleCell_TestStructures.spi")
+    f.write(ihpsg13g2.netlistfab.export_library(lib=testlib, incl_dummysubcircuits=True))
