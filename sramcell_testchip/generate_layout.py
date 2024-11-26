@@ -104,7 +104,7 @@ for var in variations:
     sp6t_spec = SP6TSpecification(
         name_prefix=sp6t_name, thin_layout=True,
         nmos=nmos, pmos=pmos,
-        stdcelllib=ihpsg13g2.stdcelllib,
+        stdcellfab=ihpsg13g2.stdcellfab,
         pu_l=0.13, pu_w=pu_w, pd_l=0.13, pd_w=pd_w, pg_l=0.13, pg_w=pg_w,
         bulkconn_in_bitcell=False, cell_toppolyconn=True,
         precharge_w=0.50, colmux_w=4.00, writedrive_w=4.00,
@@ -131,7 +131,7 @@ for var in variations:
     dp8t_spec = DP8TSpecification(
         name_prefix=dp8t_name, thin_layout=True,
         nmos=nmos, pmos=pmos,
-        stdcelllib=ihpsg13g2.stdcelllib,
+        stdcellfab=ihpsg13g2.stdcellfab,
         pu_l=0.13, pu_w=pu_w, pd_l=0.13, pd_w=pd_w, pg_l=0.13, pg_w=pg_w,
         bulkconn_in_bitcell=False,
         precharge_w=0.50, colmux_w=4.00, writedrive_w=4.00,
@@ -179,7 +179,7 @@ for var in variations:
     sp6t_spec = SP6TSpecification(
         name_prefix=sp6t_name, thin_layout=True,
         nmos=sramnmos, pmos=srampmos,
-        stdcelllib=ihpsg13g2.stdcelllib,
+        stdcellfab=ihpsg13g2.stdcellfab,
         pu_l=0.13, pu_w=pu_w, pd_l=0.13, pd_w=pd_w, pg_l=0.13, pg_w=pg_w,
         bulkconn_in_bitcell=False, cell_toppolyconn=True,
         precharge_w=0.50, colmux_w=4.00, writedrive_w=4.00,
@@ -208,7 +208,7 @@ for var in variations:
     dp8t_spec = DP8TSpecification(
         name_prefix=dp8t_name, thin_layout=True,
         nmos=sramnmos, pmos=srampmos,
-        stdcelllib=ihpsg13g2.stdcelllib,
+        stdcellfab=ihpsg13g2.stdcellfab,
         pu_l=0.13, pu_w=pu_w, pd_l=0.13, pd_w=pd_w, pg_l=0.13, pg_w=pg_w,
         bulkconn_in_bitcell=False,
         precharge_w=0.50, colmux_w=4.00, writedrive_w=4.00,
@@ -243,7 +243,7 @@ for var in variations:
     sp6t_spec = SP6TSpecification(
         name_prefix=sp6t_name, thin_layout=True,
         nmos=oldsramnmos, pmos=oldsrampmos,
-        stdcelllib=ihpsg13g2.stdcelllib,
+        stdcellfab=ihpsg13g2.stdcellfab,
         pu_l=0.13, pu_w=pu_w, pd_l=0.13, pd_w=pd_w, pg_l=0.13, pg_w=pg_w,
         bulkconn_in_bitcell=False, cell_toppolyconn=True,
         precharge_w=0.50, colmux_w=4.00, writedrive_w=4.00,
@@ -272,7 +272,7 @@ for var in variations:
     dp8t_spec = DP8TSpecification(
         name_prefix=dp8t_name, thin_layout=True,
         nmos=oldsramnmos, pmos=oldsrampmos,
-        stdcelllib=ihpsg13g2.stdcelllib,
+        stdcellfab=ihpsg13g2.stdcellfab,
         pu_l=0.13, pu_w=pu_w, pd_l=0.13, pd_w=pd_w, pg_l=0.13, pg_w=pg_w,
         bulkconn_in_bitcell=False,
         precharge_w=0.50, colmux_w=4.00, writedrive_w=4.00,
@@ -321,7 +321,7 @@ sp6t_name, sp6t_label = get_sp_texts()
 sp6t_spec = SP6TSpecification(
     name_prefix=sp6t_name, thin_layout=False,
     nmos=nmos, pmos=pmos,
-    stdcelllib=ihpsg13g2.stdcelllib,
+    stdcellfab=ihpsg13g2.stdcellfab,
     pu_l=0.13, pu_w=0.30, pd_l=0.13, pd_w=0.30, pg_l=0.13, pg_w=0.30,
     bulkconn_in_bitcell=True, cell_toppolyconn=True,
     precharge_w=0.50, colmux_w=4.00, writedrive_w=4.00,

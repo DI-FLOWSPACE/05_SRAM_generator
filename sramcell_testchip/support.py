@@ -643,7 +643,7 @@ class SP6TTestStructFrame(_OnDemandCell):
             via2_m2bb_placed = via2_d.bounds(prim=m2)
 
             c2l.add_extendbb(
-                from_=via2_d, wire=m3, bottom=co_d, extend_over=False,
+                from_=via2_d, prim=m3, bottom=co_d, extend_over=False,
             )
 
             shape = _geo.MultiPath(

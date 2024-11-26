@@ -240,14 +240,14 @@ class OldSP6TCellT(SRAMCellSP6T, _BitCell):
             right = bitvia2_m3bb_placed.right
             shape = _geo.Rect(left=left, bottom=bottom, right=right, top=top)
 
-            c2l.add_extendbb(from_=bitvia2_d, wire=m3, bottom=bottom)
+            c2l.add_extendbb(from_=bitvia2_d, prim=m3, bottom=bottom)
             c2l.add_wire(net=bit, wire=m3, shape=shape, pin=True)
 
             shape = _geo.Rect.from_rect(
                 rect=shape, left=(width - shape.right), right=(width - shape.left),
             )
 
-            c2l.add_extendbb(from_=bitnvia2_d, wire=m3, bottom=bottom)
+            c2l.add_extendbb(from_=bitnvia2_d, prim=m3, bottom=bottom)
             c2l.add_wire(net=bit_n, wire=m3, shape=shape, pin=True)
 
         self.set_size(width=width, height=height)
@@ -364,7 +364,7 @@ class OldSP6TFactory(SP6TFactory):
         spec = SP6TSpecification(
             name_prefix="OldSP6T", thin_layout=True,
             nmos=sramnmos, pmos=srampmos,
-            stdcelllib=ihpsg13g2.stdcelllib,
+            stdcellfab=ihpsg13g2.stdcellfab,
             pu_l=0.13, pu_w=0.15, pd_l=0.13, pd_w=0.30, pg_l=0.13, pg_w=0.30,
             bulkconn_in_bitcell=False, cell_toppolyconn=True,
             precharge_w=0.50, colmux_w=4.00, writedrive_w=4.00,
