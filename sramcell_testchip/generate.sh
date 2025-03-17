@@ -24,6 +24,7 @@ echo
 echo "Run cell design simulations"
 ./designsim.sh
 
-echo
-echo "Copying files"
-./copy.sh
+# Don't copy files over anymore as TO_Nov2024 has been frozen
+# echo
+# echo "Copying files"
+# ./copy.sh
