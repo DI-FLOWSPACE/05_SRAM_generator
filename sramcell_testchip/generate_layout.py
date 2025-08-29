@@ -302,9 +302,7 @@ sp6t_name, sp6t_label = get_sp_texts()
 sp6t_fab = OldSP6TFactory(lib=sramtestlib)
 
 oldbitcell_bb = sp6t_fab.bitcell().layout.boundary
-assert oldbitcell_bb is not None
 oldbulkconn_bb = sp6t_fab.bulkconn().layout.boundary
-assert oldbulkconn_bb is not None
 
 sp6t_frame = PadFrame(label=sp6t_label, bondpad=pad)
 sp6t_tsframe = SP6TTestStructFrame(
@@ -391,7 +389,6 @@ for tsframe in (*sp6t_teststructframes, *dp8t_teststructframes):
         else "old"
     )
     bb = fab.bitcell().layout.boundary
-    assert bb is not None
     area = bb.area
 
     s += f"| {label} | {type_} | {pd_w:.02f}µm | {pu_w:.02f}µm | {pg_w:.02f}µm | {rules} | {area:.04f}µm² |\n"
