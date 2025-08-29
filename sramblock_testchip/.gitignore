@@ -1,0 +1,7 @@
+*.gds
+*.gds.gz
+*.oas
+*.spi
+
+*.lyrdb
+*.lvsdb

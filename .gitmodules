@@ -19,3 +19,6 @@
 [submodule "sramcell_testchip/TO_Nov2024"]
 	path = sramcell_testchip/TO_Nov2024
 	url = git@github.com:DI-FLOWSPACE/05_SRAM_generator_TO_Nov2024
+[submodule "sramblock_testchip/TO_Sep2025"]
+	path = sramblock_testchip/TO_Sep2025
+	url = git@github.com:DI-FLOWSPACE/05_SRAM_generator_TO_Sep2025.git
