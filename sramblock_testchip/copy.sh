@@ -1,0 +1,10 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-or-later OR GPL-2.0-or-later OR CERN-OHL-S-2.0+ OR Apache-2.0
+upd=TO_Sep2025/FlowSpace_SRAMBlocksTest
+updatad=$upd/design_data
+
+zcat SRAMBlocksTest_filled.gds.gz >$updatad/gds/SRAMBlocksTest_filled.gds
+cp SRAMBlocksTest_*.lyrdb $updatad/drc
+# cp SRAMBlocksTest.spi $updatad/lvs
+cp top_README.md $upd/README.md
+cp doc_README.md $upd/doc/README.md
