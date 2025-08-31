@@ -3,13 +3,12 @@
 This is the repo for the radiation hardened SRAM compiler.
 It contains folders for sub-tasks and other code
 
+- [deps](deps): location for git submodule which the code in this repository depends on.
 - [sramcell_testchip](sramcell_testchip): source code for the single SRAM bit cell test chip.
 
 ## Setup
 
-Currently this main branch does not contain much code as development is done on dev branches. `FlowSpace/dev` is the main development branch. You can get this branch locally by using the following commands.
-
-Clone the repository with the wanted branch recursively as git submodules are used:
+Currently this main branch contains the code for November 2024 tape-out; development for September 2025 tape-out is done on the `FlowSpace/dev` branch. This branch will be checked out by instructions below. Clone the repository with the wanted branch recursively as git submodules are used amd they need to be initialized and kept up to date:
 
     % git clone -b FlowSpace/dev --recursive git@github.com:DI-FLOWSPACE/05_SRAM_generator.git
 
