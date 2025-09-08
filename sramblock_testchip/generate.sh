@@ -2,12 +2,14 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later OR GPL-2.0-or-later OR CERN-OHL-S-2.0+ OR Apache-2.0
 cell=SRAMBlocksTest
 gds=$cell.oas
-spi=$cell.spi
+gds_labels=${cell}_labels.oas
+spi_labels=${cell}_labels.spi
 
 echo
 echo "Generating netlist and layout"
+rm -f $gds $spi_labels
 ./generate_layout.py
-ls -l $gds $spi
+ls -l $gds $gds_labels $spi_labels
 
 echo
 echo "Doing dummy fill"
@@ -17,7 +19,6 @@ echo
 echo "Running DRC"
 ./run_drc.sh
 
-# Don't copy files over anymore as TO_Nov2024 has been frozen
-# echo
-# echo "Copying files"
-# ./copy.sh
+echo
+echo "Copying files"
+./copy.sh
