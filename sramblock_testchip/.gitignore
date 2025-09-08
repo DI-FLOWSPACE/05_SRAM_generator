@@ -3,5 +3,7 @@
 *.oas
 *.spi
 
+/drc
+/drc_prev
 *.lyrdb
 *.lvsdb

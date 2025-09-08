@@ -4,7 +4,8 @@ upd=TO_Sep2025/FlowSpace_SRAMBlocksTest
 updatad=$upd/design_data
 
 zcat SRAMBlocksTest_filled.gds.gz >$updatad/gds/SRAMBlocksTest_filled.gds
-cp SRAMBlocksTest_*.lyrdb $updatad/drc
+cp SRAMBlocksTest_minimal.lyrdb $updatad/drc
+cp drc/SRAMBlocksTest_filled.gds_SRAMBlocksTest_full.lyrdb $updatad/drc
 # cp SRAMBlocksTest.spi $updatad/lvs
 cp top_README.md $upd/README.md
 cp doc_README.md $upd/doc/README.md
