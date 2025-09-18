@@ -1469,7 +1469,7 @@ if incl_sp6t3:
     top_c2l.new_multipath(
         _geo.Start(point=iopinshape.center, width=iopinshape.width),
         _geo.GoLeft(6.0),
-        _lay.MPGoToVHEdge(edge=m3pin_edge),
+        _lay.MPGoToVH(edge=m3pin_edge),
         prim=Metal3, net=sp6t3_out_latch,
     )
 
@@ -1692,7 +1692,7 @@ if incl_dp8t1:
     top_c2l.new_multipath(
         _geo.Start(point=iopinshape.center, width=iopinshape.width),
         _geo.GoDown(3.0),
-        _lay.MPGoToHVEdge(edge=m3pin_edge),
+        _lay.MPGoToHV(edge=m3pin_edge),
         prim=Metal3, net=dp8t1_out_latch1,
     )
 
@@ -1924,7 +1924,7 @@ if incl_dp8t1:
 
     top_c2l.new_multipath(
         _geo.Start(point=iopinshape.center, width=iopinshape.height),
-        _lay.MPGoToHVEdge(edge=m3pin_edge),
+        _lay.MPGoToHV(edge=m3pin_edge),
         prim=Metal3, net=dp8t1_out_latch2,
     )
 

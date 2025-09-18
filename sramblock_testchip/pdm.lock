@@ -207,7 +207,7 @@ files = [
 
 [[package]]
 name = "c4m-flexcell"
-version = "0.4.6.post1"
+version = "0.4.6.post2.dev1"
 requires_python = "~=3.8"
 editable = true
 path = "../deps/c4m-flexcell"
@@ -234,7 +234,7 @@ files = [
 
 [[package]]
 name = "c4m-flexmem"
-version = "0.1.1.dev92"
+version = "0.1.1.dev73"
 requires_python = "~=3.8"
 editable = true
 path = "../deps/c4m-flexmem"
@@ -247,7 +247,7 @@ dependencies = [
 
 [[package]]
 name = "c4m-pdk-ihpsg13g2"
-version = "0.1.4.dev14"
+version = "0.1.4.dev12"
 requires_python = "~=3.8"
 editable = true
 path = "../deps/c4m-pdk-ihpsg13g2"
@@ -257,7 +257,7 @@ dependencies = [
     "PDKMaster~=0.12.0",
     "c4m-flexcell~=0.4.6",
     "c4m-flexio~=0.4.9",
-    "pdkmaster-io-klayout~=0.1.7",
+    "pdkmaster-io-klayout~=0.1.8",
     "pdkmaster-io-spice~=0.1.0",
 ]
 
@@ -1846,7 +1846,7 @@ files = [
 
 [[package]]
 name = "pdkmaster"
-version = "0.12.1.dev40"
+version = "0.12.1.dev33"
 requires_python = "~=3.8"
 editable = true
 path = "../deps/PDKMaster"
@@ -1855,7 +1855,7 @@ groups = ["default", "dev"]
 
 [[package]]
 name = "pdkmaster-io-klayout"
-version = "0.1.7.post2.dev2"
+version = "0.1.8"
 requires_python = "~=3.8"
 editable = true
 path = "../deps/pdkmaster-io-klayout"
@@ -1863,7 +1863,7 @@ summary = "KLayout interoperation for PDKMaster"
 groups = ["default", "dev"]
 dependencies = [
     "PDKMaster~=0.12.0",
-    "klayout<0.30,>=0.28.17.post1",
+    "klayout>=0.28.17.post1",
     "pdkmaster-io-spice~=0.1.0",
 ]
 
