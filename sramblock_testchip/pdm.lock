@@ -285,7 +285,7 @@ files = [
 
 [[package]]
 name = "c4m-flexmem"
-version = "0.1.1.dev92"
+version = "0.1.1.dev77"
 requires_python = "~=3.8"
 editable = true
 path = "../deps/c4m-flexmem"
@@ -298,7 +298,7 @@ dependencies = [
 
 [[package]]
 name = "c4m-pdk-ihpsg13g2"
-version = "0.1.4.dev14"
+version = "0.1.4.dev9"
 requires_python = "~=3.8"
 editable = true
 path = "../deps/c4m-pdk-ihpsg13g2"
@@ -2337,7 +2337,7 @@ files = [
 
 [[package]]
 name = "pdkmaster"
-version = "0.12.1.dev40"
+version = "0.12.1.dev35"
 requires_python = "~=3.8"
 editable = true
 path = "../deps/PDKMaster"
