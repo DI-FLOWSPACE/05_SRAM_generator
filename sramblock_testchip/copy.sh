@@ -9,3 +9,10 @@ cp drc/SRAMBlocksTest_filled.gds_SRAMBlocksTest_full.lyrdb $updatad/drc
 # cp SRAMBlocksTest.spi $updatad/lvs
 cp top_README.md $upd/README.md
 cp doc_README.md $upd/doc/README.md
+for f in \
+  BlocksTestchip_Top.png BlocksTestchip_Top_PinNr.png \
+  insr_schema.png outsr_schema.png SR_Signals.ods \
+  PadRing_PinOut.ods SP01_PinOut.png DP01_PinOut.png
+do
+  cp $f $upd/doc/
+done
