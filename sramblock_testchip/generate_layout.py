@@ -114,18 +114,6 @@ if incl_dp8t1:
 
 print("SRAM block generation done")
 
-#
-# merge shapes
-
-print("Merging shapes")
-
-# We merge before doing interconnect to avoid triggering klayout bug
-# first be sure all layout were generated
-for cell in testlib.cells:
-    cell.layout
-merge(testlib)
-merge(stdcelllib)
-
 # Outer dimension of the seal ring
 chip_bb = _geo.Rect(left=0.0, bottom=0.0, right=3600.0, top=5000.0)
 
@@ -2092,6 +2080,18 @@ for bpshape in (
         net=top_iovdd, wire=TopMetal2, pin=True,
         shape=bpshape,
     )
+
+#
+# merge shapes
+
+print("Merging shapes")
+
+# We merge before doing interconnect to avoid triggering klayout bug
+# first be sure all layout were generated
+for cell in testlib.cells:
+    cell.layout
+merge(testlib)
+merge(stdcelllib)
 
 
 #
