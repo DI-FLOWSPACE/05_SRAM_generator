@@ -3,7 +3,7 @@
 cell=SRAMBlocksTest
 gds=$cell.oas
 gds_labels=${cell}_labels.oas
-spi_labels=${cell}_labels.spi
+spi_labels=${cell}_labels_nopadring.spi
 
 echo
 echo "Generating netlist and layout"

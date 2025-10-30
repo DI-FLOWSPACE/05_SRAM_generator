@@ -2122,7 +2122,7 @@ top_cell.insert(pya.CellInstArray(pads_idx, pya.Trans(0, 0)))
 kldb.write("SRAMBlocksTest_labels.oas", klsaveopt)
 
 # write netlist
-with open("SRAMBlocksTest_labels.spi", "w") as f:
+with open("SRAMBlocksTest_labels_nopadring.spi", "w") as f:
     f.write(ihpsg13g2.netlistfab.export_library(
         testlib, incl_dummysubcircuits=True,
     ))
