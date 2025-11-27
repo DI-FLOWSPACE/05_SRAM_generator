@@ -20,5 +20,6 @@ echo "Running DRC"
 ./run_drc.sh
 
 echo
-echo "Copying files"
-./copy.sh
+echo "Not copying files; tape-out frozen"
+#echo "Copying files"
+#./copy.sh
