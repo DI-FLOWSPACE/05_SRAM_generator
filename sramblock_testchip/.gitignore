@@ -2,8 +2,10 @@
 *.gds.gz
 *.oas
 *.spi
+*.log
 
 /drc
-/drc_prev
-*.lyrdb
-*.lvsdb
+/drc_min
+# drc run from GUI
+/drc_run_*
+/lvs

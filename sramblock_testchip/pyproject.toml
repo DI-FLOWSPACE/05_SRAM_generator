@@ -38,5 +38,5 @@ dev = [
 generate = "./generate.sh"
 layout = "./generate_layout.py"
 drc = "./run_drc.sh"
+lvs = "./run_lvs.sh"
 copy = "./copy.sh"
-

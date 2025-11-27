@@ -20,6 +20,17 @@ echo "Running DRC"
 ./run_drc.sh
 
 echo
+echo "Running LVS for ..."
+echo "... SP01"
+./run_lvs.sh SP01 | grep INFO
+echo "... SP02"
+./run_lvs.sh SP02 | grep INFO
+echo "... SP03"
+./run_lvs.sh SP03 | grep INFO
+echo "... DP01"
+./run_lvs.sh DP01 | grep INFO
+
+echo
 echo "Not copying files; tape-out frozen"
 #echo "Copying files"
 #./copy.sh
