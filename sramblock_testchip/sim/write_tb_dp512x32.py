@@ -123,14 +123,9 @@ for sig, data in (
         (f"a1[{n}]", a1_data)
         for n in range(9)
     ),
-    # Last two bits of a2 need to be inverted
-    *(
-        (f"a2[{n}]", a1_data)
-        for n in range(2)
-    ),
     *(
         (f"a2[{n}]", a2_data)
-        for n in range(2, 9)
+        for n in range(9)
     ),
     *(
         (f"d1[{n}]", d1_data)
