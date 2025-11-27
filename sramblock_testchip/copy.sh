@@ -6,7 +6,8 @@ updatad=$upd/design_data
 zcat SRAMBlocksTest_filled.gds.gz >$updatad/gds/SRAMBlocksTest_filled.gds
 cp SRAMBlocksTest_minimal.lyrdb $updatad/drc
 cp drc/SRAMBlocksTest_filled.gds_SRAMBlocksTest_full.lyrdb $updatad/drc
-# cp SRAMBlocksTest.spi $updatad/lvs
+# This netlist does not contain the padring
+cp SRAMBlocksTest_labels_nopadring.spi $updatad/spice/SRAMBlocksTest_nopadring.spi
 cp top_README.md $upd/README.md
 cp doc_README.md $upd/doc/README.md
 for f in \
