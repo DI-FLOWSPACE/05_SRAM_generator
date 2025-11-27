@@ -961,8 +961,9 @@ if incl_sp6t1:
     assert len(m3pins) == 1
     m3pin = m3pins[0]
     assert isinstance(m3pin, _geo.Polygon) and not isinstance(m3pin, _geo.Rect)
+    left = sp6t1_d.left
     m3pin_leftpoints = tuple(filter(
-        lambda p: p.x < (sp6t1_d.left + _geo.epsilon),
+        lambda p: p.x < (left + _geo.epsilon),
         m3pin.points,
     ))
     assert len(m3pin_leftpoints) == 2
@@ -1176,8 +1177,9 @@ if incl_sp6t2:
     assert len(m3pins) == 1
     m3pin = m3pins[0]
     assert isinstance(m3pin, _geo.Polygon) and not isinstance(m3pin, _geo.Rect)
+    bottom = sp6t2_d.bottom
     m3pin_botpoints = tuple(filter(
-        lambda p: p.y < (sp6t2_d.bottom + _geo.epsilon),
+        lambda p: p.y < (bottom + _geo.epsilon),
         m3pin.points,
     ))
     assert len(m3pin_botpoints) == 2
@@ -1444,8 +1446,9 @@ if incl_sp6t3:
     assert len(m3pins) == 1
     m3pin = m3pins[0]
     assert isinstance(m3pin, _geo.Polygon) and not isinstance(m3pin, _geo.Rect)
+    right = sp6t3_d.right
     m3pin_rightpoints = tuple(filter(
-        lambda p: p.x > (sp6t3_d.right - _geo.epsilon),
+        lambda p: p.x > (right - _geo.epsilon),
         m3pin.points,
     ))
     assert len(m3pin_rightpoints) == 2
@@ -1667,8 +1670,9 @@ if incl_dp8t1:
     assert len(m3pins) == 1
     m3pin = m3pins[0]
     assert isinstance(m3pin, _geo.Polygon) and not isinstance(m3pin, _geo.Rect)
+    top = dp8t1_d.top
     m3pin_toppoints = tuple(filter(
-        lambda p: p.y > (dp8t1_d.top - _geo.epsilon),
+        lambda p: p.y > (top - _geo.epsilon),
         m3pin.points,
     ))
     assert len(m3pin_toppoints) == 2
@@ -1900,8 +1904,9 @@ if incl_dp8t1:
     assert len(m3pins) == 1
     m3pin = m3pins[0]
     assert isinstance(m3pin, _geo.Polygon) and not isinstance(m3pin, _geo.Rect)
+    bottom = dp8t1_d.bottom
     m3pin_bottompoints = tuple(filter(
-        lambda p: p.y < (dp8t1_d.bottom + _geo.epsilon),
+        lambda p: p.y < (bottom + _geo.epsilon),
         m3pin.points,
     ))
     assert len(m3pin_bottompoints) == 2
