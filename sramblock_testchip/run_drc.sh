@@ -3,41 +3,32 @@
 d=`dirname $0`
 pdk=`realpath $d/../deps/c4m-pdk-ihpsg13g2/deps/IHP-Open-PDK`
 kl=$pdk/ihp-sg13g2/libs.tech/klayout
-script=$kl/tech/drc/run_drc.py
-script_min=$d/sg13g2_minimal.lydrc
-
 gds=$d/SRAMBlocksTest_filled.gds.gz
 
-echo "*** Minimal ***"
-lyrdb_min=$d/SRAMBlocksTest_minimal.lyrdb
-klayout -n sg13g2 -zz -r $script_min \
-        -rd in_gds=$gds -rd report_file=$lyrdb_min
+echo "Running minimal DRC"
+min_script=$d/sg13g2_minimal.lydrc
 
-echo "*** Maximal ***"
-rm -fr drc_prev
-mv -f drc drc_prev
-mkdir drc
+min_d=$d/drc_min
+min_lyrdb=$min_d/SRAMBlocksTest_filled.lyrdb
+min_log=$min_d/SRAMBlocksTest_filled.log
 
-python $script --path=$gds --run_dir=$d/drc \
-  --precheck_drc --mp=12 --density_thr=8 --antenna
+rm -fr $min_d
+mkdir -p $min_d
 
-# old script
-# d=`dirname $0`
-# pdk=`realpath $d/../deps/c4m-pdk-ihpsg13g2/deps/IHP-Open-PDK`
-# kl=$pdk/ihp-sg13g2/libs.tech/klayout
-# script_min=$kl/tech/drc/sg13g2_minimal.lydrc
-# script_max=$kl/tech/drc/sg13g2_maximal.lydrc
+klayout -n sg13g2 -zz -r $min_script \
+  -rd in_gds=$gds -rd report_file=$min_lyrdb \
+  | tee $min_log | grep "DRC errors"
 
-# export PDK_ROOT=$pdk PDK=ihp-sg13g2 KLAYOUT_PATH=$kl:$kl/tech
+echo
+echo "Running regular DRC"
+reg_script=$kl/tech/drc/run_drc.py
 
-# gds=SRAMBlocksTest_filled.gds.gz
-# lyrdb_min=SRAMBlocksTest_minimal.lyrdb
-# lyrdb_max=SRAMBlocksTest_maximal.lyrdb
+reg_d=$d/drc
+reg_log=$reg_d/SRAMBlocksTest_filled.log
 
-# echo "*** Minimal ***"
-# klayout -n sg13g2 -zz -r $script_min \
-#         -rd in_gds=$gds -rd report_file=$lyrdb_min
+rm -fr $reg_d
+mkdir -p $reg_d
 
-# echo "*** Maximal ***"
-# klayout -n sg13g2 -zz -r $script_max \
-#         -rd in_gds=$gds -rd report_file=$lyrdb_max
+python $reg_script --path=$gds --run_dir=$reg_d \
+  --precheck_drc --mp=12 --density_thr=8 --antenna \
+  | tee $reg_log
