@@ -175,10 +175,10 @@ with open(f"tb_dp512x32.spi", "w") as f:
 
     f.write("\n* Node initialization\n")
     spec = {
-        "SP6TCell": (("bit", "0.0"), ("bit_n", str(vdd))),
-        "SP6TDec_dff_x1": (("_dff_s", "0.0"),),
+        "DP8TCell": (("bit", "0.0"), ("bit_n", str(vdd))),
+        "DP8TDec_dff_x1": (("_dff_s", "0.0"),),
         "dff_x1": (("_dff_s", "0.0"),),
-        "SP6TColumn_128R8B4M": (
+        "DP8TColumn_128R8B4M": (
             *((f"bl1[{n}]", str(vdd)) for n in range(32)),
             *((f"bl1_n[{n}]", str(vdd)) for n in range(32)),
             *((f"bl2[{n}]", str(vdd)) for n in range(32)),
@@ -274,20 +274,28 @@ with open(f"tb_dp512x32.spi", "w") as f:
         .save "xtop.xcolumnblock.xcolumn[0].bl2[3]" "xtop.xcolumnblock.xcolumn[0].bl2_n[3]"
         .save "xtop.xcolumnblock.xcolumn[0].xperiph1.muxbl[0]"
         .save "xtop.xcolumnblock.xcolumn[0].xperiph1.muxbl_n[0]"
+        .save "xtop.xcolumnblock.xcolumn[0].xperiph1.xrw[0].bl_pd_g"
+        .save "xtop.xcolumnblock.xcolumn[0].xperiph1.xrw[0].bln_pd_g"
         .save "xtop.xcolumnblock.xcolumn[0].xperiph2.muxbl[0]"
         .save "xtop.xcolumnblock.xcolumn[0].xperiph2.muxbl_n[0]"
+        .save "xtop.xcolumnblock.xcolumn[0].xperiph2.xrw[0].bl_pd_g"
+        .save "xtop.xcolumnblock.xcolumn[0].xperiph2.xrw[0].bln_pd_g"
         .save "xtop.xcolumnblock.xcolumn[3].bl1[28]" "xtop.xcolumnblock.xcolumn[3].bl1_n[28]"
         .save "xtop.xcolumnblock.xcolumn[3].bl1[31]" "xtop.xcolumnblock.xcolumn[3].bl1_n[31]"
         .save "xtop.xcolumnblock.xcolumn[3].bl2[28]" "xtop.xcolumnblock.xcolumn[3].bl2_n[28]"
         .save "xtop.xcolumnblock.xcolumn[3].bl2[31]" "xtop.xcolumnblock.xcolumn[3].bl2_n[31]"
         .save "xtop.xcolumnblock.xcolumn[3].xperiph1.muxbl[7]"
         .save "xtop.xcolumnblock.xcolumn[3].xperiph1.muxbl_n[7]"
+        .save "xtop.xcolumnblock.xcolumn[3].xperiph1.xrw[7].bl_pd_g"
+        .save "xtop.xcolumnblock.xcolumn[3].xperiph1.xrw[7].bln_pd_g"
         .save "xtop.xcolumnblock.xcolumn[3].xperiph2.muxbl[7]"
         .save "xtop.xcolumnblock.xcolumn[3].xperiph2.muxbl_n[7]"
+        .save "xtop.xcolumnblock.xcolumn[3].xperiph2.xrw[7].bl_pd_g"
+        .save "xtop.xcolumnblock.xcolumn[3].xperiph2.xrw[7].bln_pd_g"
         .options klu method=gear
         * take signal rise times as timestep
         * don't save signals at start when they are settling after uic
         * take quarter of clock period as max time step
-        .tran {ttrans:.6} {t:.6} {clkperiod/10:.6} {clkperiod/4:.6} uic
+        .tran {ttrans/2:.6} {t:.6} 0.0 {clkperiod/4:.6} uic
         .end
     """[1:]))
