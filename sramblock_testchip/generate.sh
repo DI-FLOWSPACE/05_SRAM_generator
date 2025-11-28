@@ -31,6 +31,5 @@ echo "... DP01"
 ./run_lvs.sh DP01 | grep INFO
 
 echo
-echo "Not copying files; tape-out frozen"
-#echo "Copying files"
-#./copy.sh
+echo "Copying files (only docs)"
+./copy.sh
