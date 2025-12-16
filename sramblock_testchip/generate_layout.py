@@ -13,7 +13,7 @@ from c4m.pdk import ihpsg13g2
 from c4m.pdk.ihpsg13g2 import (
     tech, cktfab, layoutfab,
     stdcellfab, stdcelllib,
-    IHPSG13G2SP6TFactory, IHPSG13G2DP8TFactory,
+    SPSRAMFactory, DPSRAMFactory,
 )
 prims = tech.primitives
 
@@ -50,11 +50,11 @@ incl_sp6t1 = incl_sp6t2 = incl_sp6t3 = incl_dp8t1 = True
 
 testlib = _lbry.Library(name="testlib", tech=tech)
 
-sp6t_fab = IHPSG13G2SP6TFactory(
-    lib=testlib, cktfab=cktfab, layoutfab=layoutfab,
+sp6t_fab = SPSRAMFactory(
+    lib=testlib, stdcellfab=stdcellfab,
 )
-dp8t_fab = IHPSG13G2DP8TFactory(
-    lib=testlib, cktfab=cktfab, layoutfab=layoutfab,
+dp8t_fab = DPSRAMFactory(
+    lib=testlib, stdcellfab=stdcellfab,
 )
 
 # some standard cells

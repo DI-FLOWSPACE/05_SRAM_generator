@@ -5,7 +5,7 @@ from textwrap import dedent
 from pdkmaster.design import circuit as _ckt, library as _lbry
 from c4m.pdk.ihpsg13g2 import (
     tech, cktfab, layoutfab, pyspicefab,
-    IHPSG13G2DP8TFactory,
+    DPSRAMFactory,
 )
 
 # For the bigger block we test the block directly to avoid having
@@ -13,7 +13,7 @@ from c4m.pdk.ihpsg13g2 import (
 
 testlib = _lbry.Library(name="testlib", tech=tech)
 
-dp8t_fab = IHPSG13G2DP8TFactory(
+dp8t_fab = DPSRAMFactory(
     lib=testlib, cktfab=cktfab, layoutfab=layoutfab,
 )
 

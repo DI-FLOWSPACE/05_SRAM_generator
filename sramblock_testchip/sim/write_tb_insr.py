@@ -5,13 +5,13 @@ from textwrap import dedent
 from pdkmaster.design import library as _lbry
 from c4m.pdk.ihpsg13g2 import (
     tech, cktfab, layoutfab, pyspicefab,
-    IHPSG13G2SP6TFactory,
+    SPSRAMFactory,
 )
 
 
 testlib = _lbry.Library(name="testlib", tech=tech)
 
-sp6t_fab = IHPSG13G2SP6TFactory(
+sp6t_fab = SPSRAMFactory(
     lib=testlib, cktfab=cktfab, layoutfab=layoutfab,
 )
 
