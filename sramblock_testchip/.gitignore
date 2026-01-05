@@ -1,0 +1,11 @@
+*.gds
+*.gds.gz
+*.oas
+*.spi
+*.log
+
+/drc
+/drc_min
+# drc run from GUI
+/drc_run_*
+/lvs

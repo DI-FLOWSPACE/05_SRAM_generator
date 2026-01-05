@@ -1,21 +1,28 @@
 [submodule "deps/PDKMaster"]
 	path = deps/PDKMaster
-	url = git@github.com:DI-FLOWSPACE/PDKMaster.git
-	branch = FlowSpace/dev
+	url = https://gitlab.com/Chips4Makers/PDKMaster.git
+	branch = dev_SRAM
 [submodule "deps/c4m-flexmem"]
 	path = deps/c4m-flexmem
-	url = git@github.com:DI-FLOWSPACE/c4m-flexmem.git
-	branch = FlowSpace/dev
+	url = https://gitlab.com/Chips4Makers/c4m-flexmem.git
+	branch = dev_SRAM
 [submodule "deps/c4m-pdk-ihpsg13g2"]
 	path = deps/c4m-pdk-ihpsg13g2
-	url = git@github.com:DI-FLOWSPACE/c4m-pdk-ihpsg13g2.git
-	branch = FlowSpace/dev
+	url = https://gitlab.com/Chips4Makers/c4m-pdk-ihpsg13g2.git
+	branch = dev
 [submodule "deps/pdkmaster-io-klayout"]
 	path = deps/pdkmaster-io-klayout
 	url = https://gitlab.com/Chips4Makers/pdkmaster-io-klayout.git
 [submodule "deps/c4m-flexcell"]
 	path = deps/c4m-flexcell
-	url = git@github.com:DI-FLOWSPACE/c4m-flexcell.git
+	url = https://gitlab.com/Chips4Makers/c4m-flexcell.git
 [submodule "sramcell_testchip/TO_Nov2024"]
 	path = sramcell_testchip/TO_Nov2024
 	url = git@github.com:DI-FLOWSPACE/05_SRAM_generator_TO_Nov2024
+[submodule "sramblock_testchip/TO_Sep2025"]
+	path = sramblock_testchip/TO_Sep2025
+	url = git@github.com:DI-FLOWSPACE/05_SRAM_generator_TO_Sep2025.git
+[submodule "deps/pdkmaster-io-spice"]
+	path = deps/pdkmaster-io-spice
+	url = https://gitlab.com/Chips4Makers/pdkmaster-io-spice.git
+	branch = dev_SRAM

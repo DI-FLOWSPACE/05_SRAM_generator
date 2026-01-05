@@ -14,6 +14,14 @@ license = {text = "AGPL-3.0-or-later OR GPL-2.0-or-later OR CERN-OHL-S-2.0+ OR A
 [tool.pdm]
 distribution = false
 
+[dependency-groups]
+dev = [
+    "pip",
+    "docopt>=0.6.2",
+    "jupyter~=1.1",
+    "PySpice @ git+https://github.com/Fatsie/PySpice.git@c4m_devel",
+]
+
 [tool.pdm.dev-dependencies]
 dev = [
     "-e file:///${PROJECT_ROOT}/../deps/PDKMaster#egg=PDKMaster",
@@ -21,9 +29,6 @@ dev = [
     "-e file:///${PROJECT_ROOT}/../deps/c4m-flexcell#egg=c4m-flexcell",
     "-e file:///${PROJECT_ROOT}/../deps/c4m-flexmem#egg=c4m-flexmem",
     "-e file:///${PROJECT_ROOT}/../deps/c4m-pdk-ihpsg13g2#egg=c4m-pdk-ihpsg13g2",
-    "-e file:///${PROJECT_ROOT}/../deps/PDKMaster/deps/PySpice#egg=PySpice",
-    "docopt>=0.6.2",
-    "jupyter~=1.1",
 ]
 
 [tool.pdm.scripts]
@@ -32,3 +37,4 @@ sealring = "./generate_sealring.sh"
 drc = "./run_drc.sh"
 designsim = "./designsim.sh"
 copy = "./copy.sh"
+dev_lvs = "./dev_lvs.sh"
