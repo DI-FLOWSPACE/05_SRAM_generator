@@ -6,7 +6,7 @@ authors = [
     {name = "Staf Verhaegen", email = "staf.verhaegen@chipflow.io"},
 ]
 dependencies = []
-requires-python = ">=3.8"
+requires-python = ">=3.9"
 readme = "README.md"
 license = {text = "AGPL-3.0-or-later OR GPL-2.0-or-later OR CERN-OHL-S-2.0+ OR Apache-2.0"}
 
@@ -26,6 +26,7 @@ dev = [
 dev = [
     "-e file:///${PROJECT_ROOT}/../deps/PDKMaster#egg=PDKMaster",
     "-e file:///${PROJECT_ROOT}/../deps/pdkmaster-io-klayout#egg=pdkmaster-io-klayout",
+    "-e file:///${PROJECT_ROOT}/../deps/pdkmaster-io-spice#egg=pdkmaster-io-spice",
     "-e file:///${PROJECT_ROOT}/../deps/c4m-flexcell#egg=c4m-flexcell",
     "-e file:///${PROJECT_ROOT}/../deps/c4m-flexmem#egg=c4m-flexmem",
     "-e file:///${PROJECT_ROOT}/../deps/c4m-pdk-ihpsg13g2#egg=c4m-pdk-ihpsg13g2",
@@ -33,6 +34,7 @@ dev = [
 
 [tool.pdm.scripts]
 generate = "./generate.sh"
+layout = "./generate_layout.py"
 sealring = "./generate_sealring.sh"
 drc = "./run_drc.sh"
 designsim = "./designsim.sh"

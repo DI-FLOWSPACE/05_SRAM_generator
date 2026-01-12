@@ -32,12 +32,12 @@ class BondPad(_OnDemandCell):
     def __init__(self):
         super().__init__(name="BondPad")
 
-    def _create_circuit(self):
+    def _create_circuit_(self):
         ckt = self.new_circuit()
 
         ckt.new_net(name="PAD", external=True)
 
-    def _create_layout(self):
+    def _create_layout_(self):
         ckt = self.circuit
         PAD = ckt.nets["PAD"]
 
@@ -54,41 +54,41 @@ class BondPad(_OnDemandCell):
             *(f"TopMetal{n}" for n in range(1, 2 + 1)),
         ):
             prim = cast(_prm.MetalWire, prims[prim_name])
-            c2l.add_wire(net=PAD, wire=prim, shape=metal_bb, pin=True)
+            c2l.new_wire(net=PAD, wire=prim, shape=metal_bb, pin=True)
 
         prim = cast(_prm.Auxiliary, prims["dfpad"])
-        c2l.add_shape_nowire(prim=prim, shape=metal_bb)
+        c2l.new_nowire(prim=prim, shape=metal_bb)
 
         prim = cast(_prm.PadOpening, prims["Passiv"])
-        c2l.add_wire(wire=prim, net=PAD, shape=passiv_bb, pin=True)
+        c2l.new_wire(wire=prim, net=PAD, shape=passiv_bb, pin=True)
 
         prim = cast(_prm.Via, prims["Via1"])
-        c2l.add_wire(wire=prim, net=PAD, columns=60, rows=60, space=0.885)
+        c2l.new_wire(net=PAD, wire=prim, wire_params=dict(columns=60, rows=60, space=0.885))
         ring = _geo.RectRing(outer_bound=via_outbb, rect_width=prim.width, min_rect_space=0.22)
         c2l.layout.add_shape(layer=prim.mask, net=PAD, shape=ring)
 
         prim = cast(_prm.Via, prims["Via2"])
-        c2l.add_wire(wire=prim, net=PAD, columns=59, rows=59, space=0.890)
+        c2l.new_wire(net=PAD, wire=prim, wire_params=dict(columns=59, rows=59, space=0.890))
         ring = _geo.RectRing(outer_bound=via_outbb, rect_width=prim.width, min_rect_space=0.22)
         c2l.layout.add_shape(layer=prim.mask, net=PAD, shape=ring)
 
         prim = cast(_prm.Via, prims["Via3"])
-        c2l.add_wire(wire=prim, net=PAD, columns=60, rows=60, space=0.885)
+        c2l.new_wire(net=PAD, wire=prim, wire_params=dict(columns=60, rows=60, space=0.885))
         ring = _geo.RectRing(outer_bound=via_outbb, rect_width=prim.width, min_rect_space=0.22)
         c2l.layout.add_shape(layer=prim.mask, net=PAD, shape=ring)
 
         prim = cast(_prm.Via, prims["Via4"])
-        c2l.add_wire(wire=prim, net=PAD, columns=59, rows=59, space=0.890)
+        c2l.new_wire(net=PAD, wire=prim, wire_params=dict(columns=59, rows=59, space=0.890))
         ring = _geo.RectRing(outer_bound=via_outbb, rect_width=prim.width, min_rect_space=0.22)
         c2l.layout.add_shape(layer=prim.mask, net=PAD, shape=ring)
 
         prim = cast(_prm.Via, prims["TopVia1"])
-        c2l.add_wire(wire=prim, net=PAD, columns=31, rows=31, space=1.69)
+        c2l.new_wire(net=PAD, wire=prim, wire_params=dict(columns=31, rows=31, space=1.69))
         ring = _geo.RectRing(outer_bound=topvia1_outbb, rect_width=prim.width, min_rect_space=0.42)
         c2l.layout.add_shape(layer=prim.mask, net=PAD, shape=ring)
 
         prim = cast(_prm.Via, prims["TopVia2"])
-        c2l.add_wire(wire=prim, net=PAD, columns=12, rows=12, space=4.435)
+        c2l.new_wire(net=PAD, wire=prim, wire_params=dict(columns=12, rows=12, space=4.435))
         ring = _geo.RectRing(outer_bound=topvia2_outbb, rect_width=prim.width, min_rect_space=1.15)
         c2l.layout.add_shape(layer=prim.mask, net=PAD, shape=ring)
 
@@ -118,7 +118,7 @@ class PadFrame(_OnDemandCell):
     def bondpad(self) -> BondPad:
         return self._bondpad
 
-    def _create_circuit(self):
+    def _create_circuit_(self):
         bondpad = self._bondpad
 
         ckt = self.new_circuit()
@@ -133,7 +133,7 @@ class PadFrame(_OnDemandCell):
         # net to put label on
         ckt.new_net(name="_lbl", external=False)
 
-    def _create_layout(self):
+    def _create_layout_(self):
         label = self._label
 
         ckt = self.circuit
@@ -161,7 +161,7 @@ class PadFrame(_OnDemandCell):
                 ):
                     wire = cast(_prm.ConductorT, prims[wire_name])
                     bb = d.bounds(prim=wire.pin, net=net, depth=1)
-                    c2l.add_wire(net=net, wire=wire, shape=bb, pin=True)
+                    c2l.new_wire(net=net, wire=wire, shape=bb, pin=True)
 
         # Add label
         net = ckt.nets["_lbl"]
@@ -172,11 +172,11 @@ class PadFrame(_OnDemandCell):
             label, mag=60.0, inv=True, bias=0.2, grid=2*ihpsg13g2.tech.grid
         ).moved(dxy=orig)
         prim = cast(_prm.WaferWire, prims["Activ"])
-        c2l.add_wire(net=net, wire=prim, shape=shape)
+        c2l.new_wire(net=net, wire=prim, shape=shape)
 
         shape = _klgeo.text(label, mag=60.0, inv=True).moved(dxy=orig)
         prim = cast(_prm.Implant, prims["pSD"])
-        c2l.add_shape_nowire(prim=prim, shape=shape)
+        c2l.new_nowire(prim=prim, shape=shape)
 
         shape = _klgeo.text(label, mag=60.0).moved(dxy=orig)
         for prim_name in (
@@ -185,7 +185,7 @@ class PadFrame(_OnDemandCell):
             *(f"TopMetal{n}" for n in range(1, 2 + 1)),
         ):
             prim = cast(_prm.ConductorT, prims[prim_name])
-            c2l.add_wire(net=net, wire=prim, shape=shape)
+            c2l.new_wire(net=net, wire=prim, shape=shape)
 
     def port_name(self, *, row: int, col: int):
         assert 0 <= row < self.rows
@@ -217,7 +217,7 @@ class SP6TTestStructFrame(_OnDemandCell):
     def columns(self) -> int:
         return self._columns
 
-    def _create_circuit(self):
+    def _create_circuit_(self):
         padframe = self._padframe
         fab = self._fab
         rows = self._rows
@@ -298,7 +298,7 @@ class SP6TTestStructFrame(_OnDemandCell):
                 childports=frame_inst.ports[port_name],
             )
 
-    def _create_layout(self):
+    def _create_layout_(self):
         padframe_cell = self._padframe
 
         w_padconn = 10.0
@@ -370,10 +370,10 @@ class SP6TTestStructFrame(_OnDemandCell):
                 up=_geo.GoUp(vssco_m3pinbb.bottom - vssframe_m3pinbb_top.center.y),
             )
         )
-        c2l.add_wire(net=net, wire=m3, shape=shape)
+        c2l.new_wire(net=net, wire=m3, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
         #
         # noco_vdd
@@ -392,18 +392,19 @@ class SP6TTestStructFrame(_OnDemandCell):
                 _geo.GoToY(frame_pinbb.top - 0.5*w_padconn),
                 _geo.GoToX(frame_pinbb.right),
             )
-            c2l.add_wire(net=net, wire=m3, shape=shape)
+            c2l.new_wire(net=net, wire=m3, shape=shape)
         else:
             frame_pinbb = frame_d.bounds(prim=m2.pin, net=net, depth=1)
 
             bottom = struct_pinbb.bottom - 0.25*w_padconn
             shape = _geo.Rect.from_rect(rect=struct_pinbb, bottom=bottom)
-            c2l.add_wire(net=net, wire=m3, shape=shape)
+            c2l.new_wire(net=net, wire=m3, shape=shape)
 
-            via1_d = c2l.wire_layout(
-                net=net, wire=via2, space=3*via2.min_space,
-                bottom_width=w_padconn, bottom_height=w_padconn,
-                top_width=w_padconn, top_height=w_padconn,
+            via1_d = c2l.new_wire(
+                net=net, wire=via2, wire_params=dict(
+                    space=3*via2.min_space, bottom_width=w_padconn, bottom_height=w_padconn,
+                    top_width=w_padconn, top_height=w_padconn,
+                )
             )
             via1_m3bb_unplaced = via1_d.bounds(prim=m3)
             via1_x = struct_pinbb.left - via1_m3bb_unplaced.left
@@ -416,10 +417,10 @@ class SP6TTestStructFrame(_OnDemandCell):
                 _geo.GoToY(frame_pinbb.top - 0.5*w_padconn),
                 _geo.GoToX(frame_pinbb.right),
             )
-            c2l.add_wire(net=net, wire=m2, shape=shape)
+            c2l.new_wire(net=net, wire=m2, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
         #
         # noco_wl
@@ -434,10 +435,10 @@ class SP6TTestStructFrame(_OnDemandCell):
             _geo.SetWidth(w_padconn),
             _geo.GoToX(frame_pinbb.right),
         )
-        c2l.add_wire(net=net, wire=m3, shape=shape)
+        c2l.new_wire(net=net, wire=m3, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
         #
         # noco_bl
@@ -453,10 +454,10 @@ class SP6TTestStructFrame(_OnDemandCell):
             _geo.SetWidth(w_padconn),
             _geo.GoToX(frame_pinbb.left),
         )
-        c2l.add_wire(net=net, wire=m2, shape=shape)
+        c2l.new_wire(net=net, wire=m2, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
         #
         # noco_bl_n
@@ -473,10 +474,10 @@ class SP6TTestStructFrame(_OnDemandCell):
             _geo.GoToY(frame_pinbb.bottom + 0.5*w_padconn),
             _geo.GoToX(frame_pinbb.left),
         )
-        c2l.add_wire(net=net, wire=m2, shape=shape)
+        c2l.new_wire(net=net, wire=m2, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
         #
         # co_vdd
@@ -495,18 +496,19 @@ class SP6TTestStructFrame(_OnDemandCell):
                 _geo.GoToY(frame_pinbb.top - 0.5*w_padconn),
                 _geo.GoToX(frame_pinbb.right),
             )
-            c2l.add_wire(net=net, wire=m3, shape=shape)
+            c2l.new_wire(net=net, wire=m3, shape=shape)
         else:
             frame_pinbb = frame_d.bounds(prim=m2.pin, net=net, depth=1)
 
             bottom = struct_pinbb.bottom - 0.25*w_padconn
             shape = _geo.Rect.from_rect(rect=struct_pinbb, bottom=bottom)
-            c2l.add_wire(net=net, wire=m3, shape=shape)
+            c2l.new_wire(net=net, wire=m3, shape=shape)
 
-            via1_d = c2l.wire_layout(
-                net=net, wire=via2, space=3*via2.min_space,
-                bottom_width=w_padconn, bottom_height=w_padconn,
-                top_width=w_padconn, top_height=w_padconn,
+            via1_d = c2l.new_wire(
+                net=net, wire=via2, wire_params=dict(
+                    space=3*via2.min_space, bottom_width=w_padconn, bottom_height=w_padconn,
+                    top_width=w_padconn, top_height=w_padconn,
+                ),
             )
             via1_m3bb_unplaced = via1_d.bounds(prim=m3)
             via1_x = struct_pinbb.left - via1_m3bb_unplaced.left
@@ -519,10 +521,10 @@ class SP6TTestStructFrame(_OnDemandCell):
                 _geo.GoToY(frame_pinbb.top - 0.5*w_padconn),
                 _geo.GoToX(frame_pinbb.right),
             )
-            c2l.add_wire(net=net, wire=m2, shape=shape)
+            c2l.new_wire(net=net, wire=m2, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
         #
         # co_bl
@@ -538,10 +540,10 @@ class SP6TTestStructFrame(_OnDemandCell):
             _geo.SetWidth(w_padconn),
             _geo.GoToX(frame_pinbb.left),
         )
-        c2l.add_wire(net=net, wire=m2, shape=shape)
+        c2l.new_wire(net=net, wire=m2, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
         #
         # co_bl_n
@@ -557,10 +559,10 @@ class SP6TTestStructFrame(_OnDemandCell):
             _geo.SetWidth(w_padconn),
             _geo.GoToX(frame_pinbb.right),
         )
-        c2l.add_wire(net=net, wire=m2, shape=shape)
+        c2l.new_wire(net=net, wire=m2, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
         #
         # co_bit
@@ -577,10 +579,10 @@ class SP6TTestStructFrame(_OnDemandCell):
             _geo.GoToY(frame_pinbb.bottom + 0.5*w_padconn),
             _geo.GoToX(frame_pinbb.right),
         )
-        c2l.add_wire(net=net, wire=m3, shape=shape)
+        c2l.new_wire(net=net, wire=m3, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
         #
         # co_wl
@@ -606,10 +608,10 @@ class SP6TTestStructFrame(_OnDemandCell):
             _geo.GoToY(frame_pinbb.bottom + 0.5*w_padconn),
             _geo.GoToX(frame_pinbb.left),
         )
-        c2l.add_wire(net=net, wire=m3, shape=shape)
+        c2l.new_wire(net=net, wire=m3, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
         #
         # co_bit_n
@@ -628,13 +630,14 @@ class SP6TTestStructFrame(_OnDemandCell):
                 _geo.GoToY(frame_pinbb.bottom + 0.5*w_padconn),
                 _geo.GoToX(frame_pinbb.right),
             )
-            c2l.add_wire(net=net, wire=m3, shape=shape)
+            c2l.new_wire(net=net, wire=m3, shape=shape)
         else:
             frame_pinbb = frame_d.bounds(prim=m2.pin, net=net, depth=1)
 
-            via2_d = c2l.wire_layout(
-                net=net, wire=via2, rows=3,
-                bottom_enclosure="tall", top_enclosure="tall",
+            via2_d = c2l.new_wire(
+                net=net, wire=via2, wire_params=dict(
+                    rows=3, bottom_enclosure="tall", top_enclosure="tall",
+                ),
             )
             via2_m3bb_unplaced = via2_d.bounds(prim=m3)
             via2_x = struct_pinbb.center.x
@@ -642,9 +645,7 @@ class SP6TTestStructFrame(_OnDemandCell):
             via2_d.place(origin=_geo.Point(x=via2_x, y=via2_y))
             via2_m2bb_placed = via2_d.bounds(prim=m2)
 
-            c2l.add_extendbb(
-                from_=via2_d, prim=m3, bottom=co_d, extend_over=False,
-            )
+            via2_d.extend_bb(prim=m3, bottom=co_d, extend_over=False)
 
             shape = _geo.MultiPath(
                 _geo.Start(point=via2_m2bb_placed.center, width=via2_m2bb_placed.width),
@@ -654,10 +655,10 @@ class SP6TTestStructFrame(_OnDemandCell):
                 _geo.GoToY(frame_pinbb.bottom + 0.5*w_padconn),
                 _geo.GoToX(frame_pinbb.right),
             )
-            c2l.add_wire(net=net, wire=m2, shape=shape)
+            c2l.new_wire(net=net, wire=m2, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
 
 class DP8TTestStructFrame(_OnDemandCell):
@@ -684,7 +685,7 @@ class DP8TTestStructFrame(_OnDemandCell):
     def columns(self) -> int:
         return self._columns
 
-    def _create_circuit(self):
+    def _create_circuit_(self):
         padframe = self._padframe
         fab = self._fab
         rows = self._rows
@@ -783,7 +784,7 @@ class DP8TTestStructFrame(_OnDemandCell):
                 childports=frame_inst.ports[port_name],
             )
 
-    def _create_layout(self):
+    def _create_layout_(self):
         padframe_cell = self._padframe
 
         w_padconn = 10.0
@@ -854,10 +855,10 @@ class DP8TTestStructFrame(_OnDemandCell):
                 up=_geo.GoUp(vssco_m3pinbb.bottom - vssframe_m3pinbb_top.center.y),
             )
         )
-        c2l.add_wire(net=net, wire=m3, shape=shape)
+        c2l.new_wire(net=net, wire=m3, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
         #
         # noco_vdd
@@ -874,10 +875,10 @@ class DP8TTestStructFrame(_OnDemandCell):
             _geo.GoToY(frame_pinbb.top - 0.5*w_padconn),
             _geo.GoToX(frame_pinbb.right),
         )
-        c2l.add_wire(net=net, wire=m3, shape=shape)
+        c2l.new_wire(net=net, wire=m3, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
         #
         # noco_wl1
@@ -893,10 +894,10 @@ class DP8TTestStructFrame(_OnDemandCell):
             _geo.SetWidth(w_padconn),
             _geo.GoToX(frame_pinbb.right),
         )
-        c2l.add_wire(net=net, wire=m3, shape=shape)
+        c2l.new_wire(net=net, wire=m3, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
         #
         # noco_wl2
@@ -912,10 +913,10 @@ class DP8TTestStructFrame(_OnDemandCell):
             _geo.GoToY(frame_pinbb.bottom + 0.5*w_padconn),
             _geo.GoToX(frame_pinbb.right),
         )
-        c2l.add_wire(net=net, wire=m3, shape=shape)
+        c2l.new_wire(net=net, wire=m3, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
         #
         # noco_bl1
@@ -931,10 +932,10 @@ class DP8TTestStructFrame(_OnDemandCell):
             _geo.SetWidth(w_padconn),
             _geo.GoToX(frame_pinbb.left),
         )
-        c2l.add_wire(net=net, wire=m2, shape=shape)
+        c2l.new_wire(net=net, wire=m2, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
         #
         # noco_bl1_n
@@ -951,10 +952,10 @@ class DP8TTestStructFrame(_OnDemandCell):
             _geo.GoToY(frame_pinbb.bottom + 0.5*w_padconn),
             _geo.GoToX(frame_pinbb.left),
         )
-        c2l.add_wire(net=net, wire=m2, shape=shape)
+        c2l.new_wire(net=net, wire=m2, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
         #
         # noco_bl2
@@ -970,10 +971,10 @@ class DP8TTestStructFrame(_OnDemandCell):
             _geo.GoToY(frame_pinbb.bottom + 0.5*w_padconn),
             _geo.GoToX(frame_pinbb.right),
         )
-        c2l.add_wire(net=net, wire=m2, shape=shape)
+        c2l.new_wire(net=net, wire=m2, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
         #
         # noco_bl2_n
@@ -989,10 +990,10 @@ class DP8TTestStructFrame(_OnDemandCell):
             _geo.GoToY(frame_pinbb.bottom + 0.5*w_padconn),
             _geo.GoToX(frame_pinbb.left),
         )
-        c2l.add_wire(net=net, wire=m2, shape=shape)
+        c2l.new_wire(net=net, wire=m2, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
         #
         # co_vdd
@@ -1009,10 +1010,10 @@ class DP8TTestStructFrame(_OnDemandCell):
             _geo.GoToY(frame_pinbb.top - 0.5*w_padconn),
             _geo.GoToX(frame_pinbb.right),
         )
-        c2l.add_wire(net=net, wire=m3, shape=shape)
+        c2l.new_wire(net=net, wire=m3, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
         #
         # co_bit
@@ -1029,10 +1030,10 @@ class DP8TTestStructFrame(_OnDemandCell):
             _geo.GoToY(frame_pinbb.top - 0.5*w_padconn),
             _geo.GoToX(frame_pinbb.right),
         )
-        c2l.add_wire(net=net, wire=m3, shape=shape)
+        c2l.new_wire(net=net, wire=m3, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
         #
         # co_bit_n
@@ -1048,10 +1049,10 @@ class DP8TTestStructFrame(_OnDemandCell):
             _geo.SetWidth(w_padconn),
             _geo.GoToX(frame_pinbb.right),
         )
-        c2l.add_wire(net=net, wire=m3, shape=shape)
+        c2l.new_wire(net=net, wire=m3, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
         #
         # co_wl1
@@ -1068,10 +1069,10 @@ class DP8TTestStructFrame(_OnDemandCell):
             _geo.GoToY(frame_pinbb.bottom + 0.5*w_padconn),
             _geo.GoToX(frame_pinbb.right),
         )
-        c2l.add_wire(net=net, wire=m3, shape=shape)
+        c2l.new_wire(net=net, wire=m3, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
         #
         # co_wl2
@@ -1088,10 +1089,10 @@ class DP8TTestStructFrame(_OnDemandCell):
             _geo.GoToY(frame_pinbb.bottom + 0.5*w_padconn),
             _geo.GoToX(frame_pinbb.right),
         )
-        c2l.add_wire(net=net, wire=m3, shape=shape)
+        c2l.new_wire(net=net, wire=m3, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
         #
         # co_bl1
@@ -1109,10 +1110,10 @@ class DP8TTestStructFrame(_OnDemandCell):
             _geo.GoToY(frame_pinbb.top - 0.5*w_padconn),
             _geo.GoToX(frame_pinbb.left),
         )
-        c2l.add_wire(net=net, wire=m2, shape=shape)
+        c2l.new_wire(net=net, wire=m2, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
         #
         # co_bl1_n
@@ -1127,10 +1128,10 @@ class DP8TTestStructFrame(_OnDemandCell):
             _geo.SetWidth(w_padconn),
             _geo.GoToX(frame_pinbb.left),
         )
-        c2l.add_wire(net=net, wire=m2, shape=shape)
+        c2l.new_wire(net=net, wire=m2, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
         #
         # co_bl2_n
@@ -1148,10 +1149,10 @@ class DP8TTestStructFrame(_OnDemandCell):
             _geo.GoToY(frame_pinbb.bottom + 0.5*w_padconn),
             _geo.GoToX(frame_pinbb.left),
         )
-        c2l.add_wire(net=net, wire=m2, shape=shape)
+        c2l.new_wire(net=net, wire=m2, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
         #
         # co_bl2
@@ -1167,10 +1168,10 @@ class DP8TTestStructFrame(_OnDemandCell):
             _geo.GoToY(frame_pinbb.bottom + 0.5*w_padconn),
             _geo.GoToX(frame_pinbb.left),
         )
-        c2l.add_wire(net=net, wire=m2, shape=shape)
+        c2l.new_wire(net=net, wire=m2, shape=shape)
 
         for shape in frame_d.filter_shapes(prim=passiv.pin, net=net, depth=1):
-            c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
 
 class CellAdder:
