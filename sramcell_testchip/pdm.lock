@@ -5,13 +5,13 @@
 groups = ["default", "dev"]
 strategy = ["inherit_metadata"]
 lock_version = "4.5.0"
-content_hash = "sha256:7770e0bd101bfd8c2a871127064910847e722ab51155696a0a60790c5463fd49"
+content_hash = "sha256:7280ad188f84a8a3e742923e49c28894662fd5a4b8181d9170a14f4354c63000"
 
 [[metadata.targets]]
 requires_python = ">=3.12"
 
 [[metadata.targets]]
-requires_python = ">=3.8,<3.12"
+requires_python = ">=3.9,<3.12"
 
 [[package]]
 name = "anyio"
@@ -197,8 +197,8 @@ files = [
 
 [[package]]
 name = "c4m-flexcell"
-version = "0.4.6.post2.dev2"
-requires_python = "~=3.8"
+version = "0.4.6.post2.dev5"
+requires_python = "~=3.9"
 editable = true
 path = "../deps/c4m-flexcell"
 summary = "PDKMaster based scalable standard cell library"
@@ -224,8 +224,8 @@ files = [
 
 [[package]]
 name = "c4m-flexmem"
-version = "0.1.1.dev65"
-requires_python = "~=3.8"
+version = "0.1.1.dev83"
+requires_python = "~=3.9"
 editable = true
 path = "../deps/c4m-flexmem"
 summary = "PDKMaster based scalable memory macro generators"
@@ -237,8 +237,8 @@ dependencies = [
 
 [[package]]
 name = "c4m-pdk-ihpsg13g2"
-version = "0.1.4.dev15"
-requires_python = "~=3.8"
+version = "0.1.4.dev32"
+requires_python = "~=3.9"
 editable = true
 path = "../deps/c4m-pdk-ihpsg13g2"
 summary = "PDKMaster based PDK for open source IHP SG13G2 process"
@@ -606,7 +606,7 @@ version = "1.2.2"
 requires_python = ">=3.7"
 summary = "Backport of PEP 654 (exception groups)"
 groups = ["dev"]
-marker = "python_version < \"3.11\" and python_version >= \"3.8\""
+marker = "python_version < \"3.11\" and python_version >= \"3.9\""
 files = [
     {file = "exceptiongroup-1.2.2-py3-none-any.whl", hash = "sha256:3111b9d131c238bec2f8f516e123e14ba243563fb135d3fe885990585aa7795b"},
     {file = "exceptiongroup-1.2.2.tar.gz", hash = "sha256:47c2edf7c6738fafb49fd34290706d1a1a2f4d1c6df275526b62cbb4aa5393cc"},
@@ -768,7 +768,7 @@ version = "8.5.0"
 requires_python = ">=3.8"
 summary = "Read metadata from Python packages"
 groups = ["dev"]
-marker = "python_version < \"3.10\" and python_version >= \"3.8\""
+marker = "python_version < \"3.10\" and python_version >= \"3.9\""
 dependencies = [
     "typing-extensions>=3.6.4; python_version < \"3.8\"",
     "zipp>=3.20",
@@ -784,7 +784,7 @@ version = "6.4.5"
 requires_python = ">=3.8"
 summary = "Read resources from Python packages"
 groups = ["dev"]
-marker = "python_version < \"3.10\" and python_version >= \"3.8\""
+marker = "python_version < \"3.10\" and python_version >= \"3.9\""
 dependencies = [
     "zipp>=3.1.0; python_version < \"3.10\"",
 ]
@@ -1713,8 +1713,8 @@ files = [
 
 [[package]]
 name = "pdkmaster"
-version = "0.12.1.dev30"
-requires_python = "~=3.8"
+version = "0.12.1.dev33"
+requires_python = "~=3.9"
 editable = true
 path = "../deps/PDKMaster"
 summary = "ASIC PDK Manager and Design Framework"
@@ -1722,8 +1722,8 @@ groups = ["dev"]
 
 [[package]]
 name = "pdkmaster-io-klayout"
-version = "0.1.9.dev2"
-requires_python = "~=3.8"
+version = "0.1.9.dev4"
+requires_python = "~=3.9"
 editable = true
 path = "../deps/pdkmaster-io-klayout"
 summary = "KLayout interoperation for PDKMaster"
@@ -1867,38 +1867,13 @@ files = [
 
 [[package]]
 name = "pip"
-version = "25.3"
+version = "26.0.1"
 requires_python = ">=3.9"
 summary = "The PyPA recommended tool for installing Python packages."
 groups = ["dev"]
-marker = "python_version >= \"3.12\""
 files = [
-    {file = "pip-25.3-py3-none-any.whl", hash = "sha256:9655943313a94722b7774661c21049070f6bbb0a1516bf02f7c8d5d9201514cd"},
-    {file = "pip-25.3.tar.gz", hash = "sha256:8d0538dbbd7babbd207f261ed969c65de439f6bc9e5dbd3b3b9a77f25d95f343"},
-]
-
-[[package]]
-name = "pip"
-version = "25.0.1"
-requires_python = ">=3.8"
-summary = "The PyPA recommended tool for installing Python packages."
-groups = ["dev"]
-marker = "python_version < \"3.12\" and python_version >= \"3.8\""
-files = [
-    {file = "pip-25.0.1-py3-none-any.whl", hash = "sha256:c46efd13b6aa8279f33f2864459c8ce587ea6a1a59ee20de055868d8f7688f7f"},
-    {file = "pip-25.0.1.tar.gz", hash = "sha256:88f96547ea48b940a3a385494e181e29fb8637898f88d88737c5049780f196ea"},
-]
-
-[[package]]
-name = "pkgutil-resolve-name"
-version = "1.3.10"
-requires_python = ">=3.6"
-summary = "Resolve a name to an object."
-groups = ["dev"]
-marker = "python_version < \"3.9\" and python_version >= \"3.8\""
-files = [
-    {file = "pkgutil_resolve_name-1.3.10-py3-none-any.whl", hash = "sha256:ca27cc078d25c5ad71a9de0a7a330146c4e014c2462d9af19c6b828280649c5e"},
-    {file = "pkgutil_resolve_name-1.3.10.tar.gz", hash = "sha256:357d6c9e6a755653cfd78893817c0853af365dd51ec97f3d358a819373bbd174"},
+    {file = "pip-26.0.1-py3-none-any.whl", hash = "sha256:bdb1b08f4274833d62c1aa29e20907365a2ceb950410df15fc9521bad440122b"},
+    {file = "pip-26.0.1.tar.gz", hash = "sha256:c4037d8a277c89b320abe636d59f91e6d0922d08a05b60e85e53b296613346d8"},
 ]
 
 [[package]]
@@ -2060,17 +2035,6 @@ groups = ["dev"]
 files = [
     {file = "python-json-logger-2.0.7.tar.gz", hash = "sha256:23e7ec02d34237c5aa1e29a070193a4ea87583bb4e7f8fd06d3de8264c4b2e1c"},
     {file = "python_json_logger-2.0.7-py3-none-any.whl", hash = "sha256:f380b826a991ebbe3de4d897aeec42760035ac760345e57b812938dc8b35e2bd"},
-]
-
-[[package]]
-name = "pytz"
-version = "2024.2"
-summary = "World timezone definitions, modern and historical"
-groups = ["dev"]
-marker = "python_version < \"3.9\" and python_version >= \"3.8\""
-files = [
-    {file = "pytz-2024.2-py2.py3-none-any.whl", hash = "sha256:31c7c1817eb7fae7ca4b8c7ee50c72f93aa2dd863de768e1ef4245d426aa0725"},
-    {file = "pytz-2024.2.tar.gz", hash = "sha256:2aa355083c50a0f93fa581709deac0c9ad65cca8a9e9beac660adcbd493c798a"},
 ]
 
 [[package]]
@@ -2499,7 +2463,7 @@ version = "1.10.1"
 requires_python = "<3.12,>=3.8"
 summary = "Fundamental algorithms for scientific computing in Python"
 groups = ["dev"]
-marker = "python_version < \"3.12\" and python_version >= \"3.8\""
+marker = "python_version < \"3.12\" and python_version >= \"3.9\""
 dependencies = [
     "numpy<1.27.0,>=1.19.5",
 ]
@@ -2633,7 +2597,7 @@ version = "2.1.0"
 requires_python = ">=3.8"
 summary = "A lil' TOML parser"
 groups = ["dev"]
-marker = "python_version < \"3.11\" and python_version >= \"3.8\""
+marker = "python_version < \"3.11\" and python_version >= \"3.9\""
 files = [
     {file = "tomli-2.1.0-py3-none-any.whl", hash = "sha256:a5c57c3d1c56f5ccdf89f6523458f60ef716e210fc47c4cfb188c5ba473e0391"},
     {file = "tomli-2.1.0.tar.gz", hash = "sha256:3f646cae2aec94e17d04973e4249548320197cfabdf130015d023de4b74d8ab8"},
@@ -2687,7 +2651,7 @@ version = "4.12.2"
 requires_python = ">=3.8"
 summary = "Backported and Experimental Type Hints for Python 3.8+"
 groups = ["dev"]
-marker = "python_version < \"3.11\" and python_version >= \"3.8\""
+marker = "python_version < \"3.11\" and python_version >= \"3.9\""
 files = [
     {file = "typing_extensions-4.12.2-py3-none-any.whl", hash = "sha256:04e5ca0351e0f3f85c6853954072df659d0d13fac324d0072316b67d7794700d"},
     {file = "typing_extensions-4.12.2.tar.gz", hash = "sha256:1a7ead55c7e559dd4dee8856e3a88b41225abfe1ce8df57b7c13915fe121ffb8"},
@@ -2777,7 +2741,7 @@ version = "3.20.2"
 requires_python = ">=3.8"
 summary = "Backport of pathlib-compatible object wrapper for zip files"
 groups = ["dev"]
-marker = "python_version < \"3.10\" and python_version >= \"3.8\""
+marker = "python_version < \"3.10\" and python_version >= \"3.9\""
 files = [
     {file = "zipp-3.20.2-py3-none-any.whl", hash = "sha256:a817ac80d6cf4b23bf7f2828b7cabf326f15a001bea8b1f9b49631780ba28350"},
     {file = "zipp-3.20.2.tar.gz", hash = "sha256:bc9eb26f4506fda01b81bcde0ca78103b6e62f991b381fec825435c836edbc29"},

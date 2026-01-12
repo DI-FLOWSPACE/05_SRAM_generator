@@ -866,7 +866,7 @@ class DPPadFrame(_OnDemandCell):
 
         # in_latch2
         net = nets["in_latch2"]
-        y = 100 + 6*frame_cell.pitchy
+        y = 100 + 6*frame_cell.pitchy + 5
         assert (dp_d.top + 6.0) < y
         c2l.new_multipath(
             _lay.MPStart(data=dp_d, pin=True, position="top"),
