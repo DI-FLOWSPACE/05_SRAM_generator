@@ -1,0 +1,7 @@
+/PerfStructures.*
+*.spi
+*.raw
+*.log
+/run_all_tb.sh
+
+/lvs
