@@ -26,3 +26,6 @@
 	path = deps/pdkmaster-io-spice
 	url = https://gitlab.com/Chips4Makers/pdkmaster-io-spice.git
 	branch = dev_SRAM
+[submodule "sramradhard_testchip/TO_Mar2026"]
+	path = sramradhard_testchip/TO_Mar2026
+	url = https://github.com/DI-FLOWSPACE/05_SRAM_generator_TO_Mar2026.git
