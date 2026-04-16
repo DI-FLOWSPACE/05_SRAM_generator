@@ -71,7 +71,7 @@ sp6t1frame_cell = sp6t2frame_cell = sp6t3frame_cell = dp8t1frame_cell = None
 if incl_sp6t1:
     print("Generating SP6T1 block")
     sp6t1_cell = sp6t_fab.timingtestblock(
-        address_groups=(3, 2, 2), word_size=8, we_size=1,
+        words=128, word_size=8, we_size=1,
     )
     sp6t1_cell.layout
 
@@ -82,7 +82,7 @@ if incl_sp6t1:
 if incl_sp6t2:
     print("Generating SP6T2 block")
     sp6t2_cell = sp6t_fab.timingtestblock(
-        address_groups=(3, 3, 2), word_size=16, we_size=2,
+        words=256, word_size=16, we_size=2,
     )
     sp6t2_cell.layout
 
@@ -92,9 +92,7 @@ if incl_sp6t2:
 
 if incl_sp6t3:
     print("Generating SP6T3 block")
-    sp6t3_cell = sp6t_fab.timingtestblock(
-        address_groups=(3, 4, 2), word_size=32, we_size=4,
-    )
+    sp6t3_cell = sp6t_fab.timingtestblock(words=512, word_size=32, we_size=4)
     sp6t3_cell.layout
 
     sp6t3frame_cell = SPPadFrame(name="SP03", sp_cell=sp6t3_cell, bondpad=pad)
@@ -103,9 +101,7 @@ if incl_sp6t3:
 
 if incl_dp8t1:
     print("Generating DP8T1 block")
-    dp8t1_cell = dp8t_fab.timingtestblock(
-        address_groups=(3, 4, 2), word_size=32, we_size=4,
-    )
+    dp8t1_cell = dp8t_fab.timingtestblock(words=512, word_size=32, we_size=4)
     dp8t1_cell.layout
 
     dp8t1frame_cell = DPPadFrame(name="DP01", dp_cell=dp8t1_cell, bondpad=pad)

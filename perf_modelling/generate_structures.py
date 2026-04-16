@@ -8,6 +8,10 @@ from pdkmaster.technology import geometry as _geo, primitive as _prm
 from pdkmaster.design import circuit as _ckt, library as _lbry, factory as _fab
 from pdkmaster.io.klayout import merge, export2db
 
+from c4m.flexmem import (
+    ClockGenSpecification, NMOSSpecification, PMOSSpecification, PrechargeSpecification, WriteDriveSpecification,
+    WLDriverSpecification, ColMuxSpecification, DecoderSpecification,
+)
 from c4m.pdk.ihpsg13g2 import (
     tech, cktfab, netlistfab, layoutfab, gds_layers, textgds_layers,
     CellFactory, StdCellFactory, SPSRAMFactory,
@@ -100,7 +104,10 @@ bitarray_rows = tuple(
 print("Generating word line drivers")
 ###
 wldrivers = tuple(
-    sp6tfab.wordlinedriver(nmos_w=(2**n)*0.25, pmos_w=2*(2**n)*0.25)
+    sp6tfab.wordlinedriver(spec=WLDriverSpecification(
+        nmos_spec=NMOSSpecification(w=(2**n)*0.25),
+        pmos_spec=PMOSSpecification(w=2*(2**n)*0.25),
+    ))
     for n in range(1, 5)
 )
 for wldriver in wldrivers:
@@ -111,7 +118,10 @@ for wldriver in wldrivers:
 print("Generating clock generators")
 ###
 nonovlclocks = tuple(
-    sp6tfab.nonoverlapclock(stages=stages, in_1row=True)
+    sp6tfab.nonoverlapclock(spec=ClockGenSpecification(
+        stages=stages, in_1row=True,
+        prechargen_drive=3, decodeclk_drive=1, columnclk_drive=1, wlen_drive=4, ween_drive=1
+    ))
     for stages in range(4, 13, 2)
 )
 for cell in nonovlclocks:
@@ -122,16 +132,30 @@ for cell in nonovlclocks:
 print("Generating column periphery")
 ###
 precharge_cells = tuple(
-    sp6tfab.precharge(w=w) for w in (0.30, 0.50, 0.75, 1.00)
+    sp6tfab.precharge(spec=PrechargeSpecification(w=w)) for w in (0.30, 0.50, 0.75, 1.00)
 )
+writedrive_spec = WriteDriveSpecification(w=1.90)
+
+colmux_spec = ColMuxSpecification(nmos_spec=NMOSSpecification(w=3.50), columns=4, single_row=True)
+colmux_cell = sp6tfab.colmux(spec=colmux_spec)
 columnperiphs_4cm = tuple(
-    sp6tfab.columnperiphery(bits=2, colmux=4, precharge_cell=precharge_cell)
+    sp6tfab.columnperiphery(
+        bits=2, precharge_cell=precharge_cell, colmux_cell=colmux_cell,
+        readwrite_cell=sp6tfab.readwrite(colmux_cell=colmux_cell, spec=writedrive_spec)
+    )
     for precharge_cell in precharge_cells
 )
+
+colmux_spec = ColMuxSpecification(nmos_spec=NMOSSpecification(w=3.50), columns=8, single_row=True)
+colmux_cell = sp6tfab.colmux(spec=colmux_spec)
 columnperiphs_8cm = tuple(
-    sp6tfab.columnperiphery(bits=1, colmux=8, precharge_cell=precharge_cell)
+    sp6tfab.columnperiphery(
+        bits=1, precharge_cell=precharge_cell, colmux_cell=colmux_cell,
+        readwrite_cell=sp6tfab.readwrite(colmux_cell=colmux_cell, spec=writedrive_spec)
+    )
     for precharge_cell in precharge_cells
 )
+
 for columnperiph in chain(columnperiphs_4cm, columnperiphs_8cm):
     columnperiph.layout
 
@@ -140,7 +164,7 @@ for columnperiph in chain(columnperiphs_4cm, columnperiphs_8cm):
 print("Generating column decoders")
 ###
 columndecoders = (
-    sp6tfab.latcheddecoder2row(addressbits=2),
+    sp6tfab.coldecoder(spec=DecoderSpecification(address_groups=(2,))),
 )
 for columndecoder in columndecoders:
     columndecoder.layout
@@ -149,12 +173,23 @@ for columndecoder in columndecoders:
 ###
 print("Generating row decoders")
 ###
-rowdecoders = tuple(
-    sp6tfab.rowdecoder(address_groups=group)
+rowdecspecs = tuple(
+    DecoderSpecification(address_groups=group)
     for group in ((3,2), (3, 3), (3, 4))
 )
-for rowdecoder in rowdecoders:
-    rowdecoder.layout
+wldriver_cell = sp6tfab.wordlinedriver(spec=WLDriverSpecification(
+    nmos_spec=NMOSSpecification(w=0.50), pmos_spec=PMOSSpecification(w=1.00),
+))
+
+rowdecoders = tuple(sp6tfab.rowdecoder(spec=spec) for spec in rowdecspecs)
+wldrivecols = tuple(
+    sp6tfab.wordlinedriver_column(
+        wldriver_cell=wldriver_cell, rows=(2**spec.address_bits), name_suffix="",
+    ) for spec in rowdecspecs
+)
+
+for cell in chain(rowdecoders, wldrivecols):
+    cell.layout
 
 
 ###
@@ -232,7 +267,7 @@ inst = ckt.instantiate(inv1, name="inv")
 for port in inst.ports:
     ckt.new_net(name=port.name, external=False, childports=port)
 
-nl = spicefab.export_top_circuit(ckt, corners="lvmos_tt")
+nl = spicefab.export_top_circuit(ckt, corner="lvmos_tt")
 nl += dedent(
     f"""
     Vvss vss 0 0.0V
@@ -294,7 +329,7 @@ for n, (wldriver, bitarray) in enumerate(product(wldrivers, bitarray_cols)):
     )
 
     nl = spicefab.export_top_circuit(
-        ckt, corners="lvmos_tt", include="PerfStructures.spi", inline_libs=tb_lib,
+        ckt, corner="lvmos_tt", include="PerfStructures.spi", inline_libs=tb_lib,
     )
 
     nl += dedent(
@@ -402,7 +437,7 @@ for bitarray, columnperiph in product(bitarray_rows, columnperiphs_4cm):
     for port in out_ports:
         ckt.new_net(name=port.name, external=False, childports=port)
     nl = spicefab.export_top_circuit(
-        ckt, corners="lvmos_tt", include="PerfStructures.spi", inline_libs=tb_lib,
+        ckt, corner="lvmos_tt", include="PerfStructures.spi", inline_libs=tb_lib,
     )
 
     # Using double clock period for having full unload for the long bit lines
@@ -468,7 +503,7 @@ for nonovlclk in nonovlclocks:
         ckt.new_net(name=port.name, external=False, childports=childports)
 
     nl = spicefab.export_top_circuit(
-        ckt, corners="lvmos_tt", include="PerfStructures.spi", inline_libs=tb_lib,
+        ckt, corner="lvmos_tt", include="PerfStructures.spi", inline_libs=tb_lib,
     )
 
     nl += dedent(
@@ -514,7 +549,7 @@ for columnperiph, n_inst, buf in product(
     ckt = tb.new_circuit()
 
     colmux = columnperiph.colmux
-    abits = columndecoder.addressbits
+    abits = columndecoder.spec.address_bits
     assert (2**abits) == colmux
 
     periph_insts = tuple(
@@ -592,7 +627,7 @@ for columnperiph, n_inst, buf in product(
         ))
 
     nl = spicefab.export_top_circuit(
-        ckt, corners="lvmos_tt", include="PerfStructures.spi", inline_libs=tb_lib,
+        ckt, corner="lvmos_tt", include="PerfStructures.spi", inline_libs=tb_lib,
     )
 
     a_pwl = (
@@ -647,7 +682,10 @@ print("- row decoders")
 # Clock same value in a; three cycle 0, 1, 0;
 # Do this first with wl_en high to get a -> wl delay
 # then pulse wl_en to also get wl_en -> wl delay
-for rowdecoder, buf in product(rowdecoders, (buf1, buf2)):
+for n_rowdecoder, buf in product(range(len(rowdecoders)), (buf1, buf2)):
+    rowdecoder = rowdecoders[n_rowdecoder]
+    wldrivecol = wldrivecols[n_rowdecoder]
+
     tb_name = f"{rowdecoder.name}_{buf.name[3:]}_tb"
     tb = tb_fab.new_cell(name=tb_name)
     tb_names.append(tb_name)
@@ -689,7 +727,7 @@ for rowdecoder, buf in product(rowdecoders, (buf1, buf2)):
     ckt.new_net(name="a", external=False, childports=a_ports)
 
     nl = spicefab.export_top_circuit(
-        ckt, corners="lvmos_tt", include="PerfStructures.spi", inline_libs=tb_lib,
+        ckt, corner="lvmos_tt", include="PerfStructures.spi", inline_libs=tb_lib,
     )
 
     a_pwl = (

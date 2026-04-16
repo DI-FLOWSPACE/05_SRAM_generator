@@ -5,13 +5,13 @@
 groups = ["default", "dev"]
 strategy = ["inherit_metadata"]
 lock_version = "4.5.0"
-content_hash = "sha256:7770e0bd101bfd8c2a871127064910847e722ab51155696a0a60790c5463fd49"
+content_hash = "sha256:7c764c9f121ca2ff1c0b633577042e1c3cf1e86842ab4e40c0fa1980595eac1b"
 
 [[metadata.targets]]
 requires_python = ">=3.12"
 
 [[metadata.targets]]
-requires_python = ">=3.8,<3.12"
+requires_python = ">=3.9,<3.12"
 
 [[package]]
 name = "anyio"
@@ -197,8 +197,8 @@ files = [
 
 [[package]]
 name = "c4m-flexcell"
-version = "0.4.6.post2.dev2"
-requires_python = "~=3.8"
+version = "0.4.6.post2.dev5"
+requires_python = "~=3.9"
 editable = true
 path = "../deps/c4m-flexcell"
 summary = "PDKMaster based scalable standard cell library"
@@ -224,8 +224,8 @@ files = [
 
 [[package]]
 name = "c4m-flexmem"
-version = "0.1.1.dev65"
-requires_python = "~=3.8"
+version = "0.1.1.dev83"
+requires_python = "~=3.9"
 editable = true
 path = "../deps/c4m-flexmem"
 summary = "PDKMaster based scalable memory macro generators"
@@ -237,8 +237,8 @@ dependencies = [
 
 [[package]]
 name = "c4m-pdk-ihpsg13g2"
-version = "0.1.4.dev15"
-requires_python = "~=3.8"
+version = "0.1.4.dev32"
+requires_python = "~=3.9"
 editable = true
 path = "../deps/c4m-pdk-ihpsg13g2"
 summary = "PDKMaster based PDK for open source IHP SG13G2 process"
@@ -443,6 +443,17 @@ files = [
 ]
 
 [[package]]
+name = "clipin"
+version = "1.0.0"
+requires_python = "<4.0,>=3.7"
+summary = "A zero-dependency cross-platform clipboard utility for Python."
+groups = ["dev"]
+files = [
+    {file = "clipin-1.0.0-py3-none-any.whl", hash = "sha256:a2e70bd146cca9fed6aca0dae865d83a9bc275c8c72fe727c665953a8b54fbc7"},
+    {file = "clipin-1.0.0.tar.gz", hash = "sha256:f8204cfeb58db86d58e19787b68a4fa1363d9bc1b0d30725408199673850e4f9"},
+]
+
+[[package]]
 name = "colorama"
 version = "0.4.6"
 requires_python = "!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*,!=3.6.*,>=2.7"
@@ -606,7 +617,7 @@ version = "1.2.2"
 requires_python = ">=3.7"
 summary = "Backport of PEP 654 (exception groups)"
 groups = ["dev"]
-marker = "python_version < \"3.11\" and python_version >= \"3.8\""
+marker = "python_version < \"3.11\" and python_version >= \"3.9\""
 files = [
     {file = "exceptiongroup-1.2.2-py3-none-any.whl", hash = "sha256:3111b9d131c238bec2f8f516e123e14ba243563fb135d3fe885990585aa7795b"},
     {file = "exceptiongroup-1.2.2.tar.gz", hash = "sha256:47c2edf7c6738fafb49fd34290706d1a1a2f4d1c6df275526b62cbb4aa5393cc"},
@@ -768,7 +779,7 @@ version = "8.5.0"
 requires_python = ">=3.8"
 summary = "Read metadata from Python packages"
 groups = ["dev"]
-marker = "python_version < \"3.10\" and python_version >= \"3.8\""
+marker = "python_version < \"3.10\" and python_version >= \"3.9\""
 dependencies = [
     "typing-extensions>=3.6.4; python_version < \"3.8\"",
     "zipp>=3.20",
@@ -780,17 +791,17 @@ files = [
 
 [[package]]
 name = "importlib-resources"
-version = "6.4.5"
-requires_python = ">=3.8"
+version = "6.5.2"
+requires_python = ">=3.9"
 summary = "Read resources from Python packages"
 groups = ["dev"]
-marker = "python_version < \"3.10\" and python_version >= \"3.8\""
+marker = "python_version < \"3.10\" and python_version >= \"3.9\""
 dependencies = [
     "zipp>=3.1.0; python_version < \"3.10\"",
 ]
 files = [
-    {file = "importlib_resources-6.4.5-py3-none-any.whl", hash = "sha256:ac29d5f956f01d5e4bb63102a5a19957f1b9175e45649977264a1416783bb717"},
-    {file = "importlib_resources-6.4.5.tar.gz", hash = "sha256:980862a1d16c9e147a59603677fa2aa5fd82b87f223b6cb870695bcfce830065"},
+    {file = "importlib_resources-6.5.2-py3-none-any.whl", hash = "sha256:789cfdc3ed28c78b67a06acb8126751ced69a3d5f79c095a98298cd8a760ccec"},
+    {file = "importlib_resources-6.5.2.tar.gz", hash = "sha256:185f87adef5bcc288449d98fb4fba07cea78bc036455dd44c5fc4a2fe78fed2c"},
 ]
 
 [[package]]
@@ -1337,35 +1348,37 @@ files = [
 
 [[package]]
 name = "klayout"
-version = "0.30.5"
+version = "0.30.7"
 summary = "KLayout standalone Python package"
 groups = ["dev"]
 files = [
-    {file = "klayout-0.30.5-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:0ca7552609802e462989df7e2b4f3d0d244257a14e63aa01b223a88a66437618"},
-    {file = "klayout-0.30.5-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:831e55ba1432ae96512adcf7a6e29a6f0239264e1350f0815bd4dcadbed7c73b"},
-    {file = "klayout-0.30.5-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:7bd33bc4ffe2befe9277aee5aa98d59d06e9316021a2eef843525a42a4fa8cbb"},
-    {file = "klayout-0.30.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:395c803b1a48c50094afadc15094c65bb3b29f59ab8660810cfe7e456c50000d"},
-    {file = "klayout-0.30.5-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:0961760dd31afb3f234a71a869a7badf370cc9f0422ee5af7098a0148007b2d1"},
-    {file = "klayout-0.30.5-cp312-cp312-win32.whl", hash = "sha256:8153c920978878d1938f615c758355d3aef2d2bece580c68c7111031fbd442e6"},
-    {file = "klayout-0.30.5-cp312-cp312-win_amd64.whl", hash = "sha256:a07884870a4190042dafd5d414e6146f4f7c0fe54ec3082a3c113f77efc8d274"},
-    {file = "klayout-0.30.5-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:f73fd5575e55768c2dcbe7a4370dc86e138c6c6321a2f7edba5694889c822696"},
-    {file = "klayout-0.30.5-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:1f694e6c86f1445e58015c4635b5847369c38be1825673dfb941e56e0d1d3b67"},
-    {file = "klayout-0.30.5-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:24ee7724f3871c1c469cd8994337b42cd784445d4414482aaf08809523f237ad"},
-    {file = "klayout-0.30.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:bd601badf644ea1d7e93bb7ea43dce0231661c082c7dd25064489696a282ee63"},
-    {file = "klayout-0.30.5-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:e57fa2b039cc1714be1a4ae2252f6b7c80572192db8b2c906aefe6df26316560"},
-    {file = "klayout-0.30.5-cp313-cp313-win32.whl", hash = "sha256:89fde645dbced23ceeb54cbf895e109da364fb406ecc647f53b7ab3990d6b295"},
-    {file = "klayout-0.30.5-cp313-cp313-win_amd64.whl", hash = "sha256:6cace034e42f13dfddf67c4e747f6e839f415073d7faa30e0eec9f6b4c369bf2"},
-    {file = "klayout-0.30.5-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:3e3eb67f6937b1a7eaea3b37c6ff21803b95e25843bddf8faba71bdfcc99d148"},
-    {file = "klayout-0.30.5-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:2ce1f3e46684806a331dafa62a9f484a7287d932732b4c44ee03c5cb39cb740b"},
-    {file = "klayout-0.30.5-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:94e3096d23770aa17f968be3d6dd9453c0706e0f77cc53f7e6e71b62c0cdff03"},
-    {file = "klayout-0.30.5-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:56c157cac232f6a5d87f3655dc8a9ca976ba7868d8b68db931402fa51f717eae"},
-    {file = "klayout-0.30.5-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:3be732154031bdca5fe3c6e309d91cc918a7d78540c8dd93a8a9dc51a227b1c4"},
-    {file = "klayout-0.30.5-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:af71fd2d29bf9a0dd3223d197403f3cbe3678d13aa53d020fdbd54c301b3e3a8"},
-    {file = "klayout-0.30.5-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:bd190fa927e0e85c3778e22b2c1ad23f845c9a695a4aa5b4d067e6ecfc4c1623"},
-    {file = "klayout-0.30.5-cp314-cp314t-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:dfe5ec9d7295c148926ddb1a2d42238db561de8d05de8677df9fd90c22f8a10c"},
-    {file = "klayout-0.30.5-cp314-cp314t-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:15a13cfa09096fa633ace9b49eb33f5318e60d7137aa7b05c8b60723daf1373d"},
-    {file = "klayout-0.30.5-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:fb143396bed678e86ea613604809fa719f7ac1696742927e84fd4ccfc1c37f3c"},
-    {file = "klayout-0.30.5.tar.gz", hash = "sha256:579e4eecd763c3760e85ef0e2ac1dcc05878413e7649cacfe75eb8c0d3f8e207"},
+    {file = "klayout-0.30.7-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:0286958a70cce2bd3952f123601d1a4e4ddb3679b09305ba0dc15f7a7c7e9dfa"},
+    {file = "klayout-0.30.7-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:6311d6d3fbaa6edecd5f2831088e93975af75e8d97228bcd883464135f248716"},
+    {file = "klayout-0.30.7-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:51de648554e1205ad8939df28cf7d2fe68e45aa9286257e19398f36f9b4b5204"},
+    {file = "klayout-0.30.7-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:bfb448b999bc4eb8b9b7b756c6bc796df637c454244725850b39a1f093e4e603"},
+    {file = "klayout-0.30.7-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:ed38f2dc9fdcebd27aa7c15726453278c6e56ab416e6ee54c9a62f5ee81d5cce"},
+    {file = "klayout-0.30.7-cp312-cp312-win32.whl", hash = "sha256:c1173447d6fa8862aec9301b4b2c0e84e48bb29c1963d51d1aaee56c8caf38b7"},
+    {file = "klayout-0.30.7-cp312-cp312-win_amd64.whl", hash = "sha256:1dcdfaf8b4d08e0b19dd0c2f57f2f624bac9b67f6a37b66bca12cd5950090274"},
+    {file = "klayout-0.30.7-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:5aa503142cf7454ea7e84cda75c675abe4bed116eab76d62f4447438be395740"},
+    {file = "klayout-0.30.7-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:5666733eafef057866d4268db9eabd3068bf675b8eaf2a1e3317464aa2aedec1"},
+    {file = "klayout-0.30.7-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:dd146197c6a33628e2b34de019fc5b78cf16ee83715bf64abe7618b18d89f611"},
+    {file = "klayout-0.30.7-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:4bc94c14a97f6530d176e40e4adbc2c01b146e3780bb86f5011264cbbb0f9bad"},
+    {file = "klayout-0.30.7-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:020565ceb411d54b13aaebe473c51ec8b497b9a1ecb56087b80b98ece5651d75"},
+    {file = "klayout-0.30.7-cp313-cp313-win32.whl", hash = "sha256:556286ab645cd700f810b4ac5df383867b00df09bebc40d83f3c2189d930ca1a"},
+    {file = "klayout-0.30.7-cp313-cp313-win_amd64.whl", hash = "sha256:53ec6425e20a5a3ec47169930d9b2ba63f04b5d1c55dfda8858b42d6a764bc32"},
+    {file = "klayout-0.30.7-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:05dbf709e8bcf86abe22e7875d12e715b15f5aeaac2496c7b2c77a54fd784ff0"},
+    {file = "klayout-0.30.7-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:10cf1ee8a25e3915bef2d67b38a2198238ce31fd1a715f35d15202220df8c292"},
+    {file = "klayout-0.30.7-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:d8b16506a555f1d1a43ec3b11e680f17727296865b61f4e2ce8854c3ed1b9679"},
+    {file = "klayout-0.30.7-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:176d8678872196b62f385c01ead93f31402308619f82023c8ca7980351c99661"},
+    {file = "klayout-0.30.7-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:a4f77d5b6293d14da52c757af0db1c94b8117c75679e6b3e6c298cd5ac0ce907"},
+    {file = "klayout-0.30.7-cp314-cp314-win32.whl", hash = "sha256:1f73dd046a9bc318c7a96b35d7487b6da251cef71de6768aed00d028cb9bba0d"},
+    {file = "klayout-0.30.7-cp314-cp314-win_amd64.whl", hash = "sha256:c42588c1c0aecb0726c8154c7553760981f8a62aff8e96d6c9e8120b5115e666"},
+    {file = "klayout-0.30.7-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:095f783bab4d294304e7e110458cec82585a42dd73677db4c558f70c1293a15d"},
+    {file = "klayout-0.30.7-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:5a9bdaf817f679207fcfa7089b3e7b2ef43639e48ecd49a2518f022ead818a93"},
+    {file = "klayout-0.30.7-cp314-cp314t-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:a845b839d3f8161b634915dfb7e865457c41cdbcc6432f1d35b74ea6b1cd5f55"},
+    {file = "klayout-0.30.7-cp314-cp314t-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:a5690996c56b54b9589a63eaf9c83e850617dd4a8e44bdfdad608d75776fd869"},
+    {file = "klayout-0.30.7-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:f9013836446c35988c7c663daf63a44cd822c1c0d7aef31fe2ddd15680a62881"},
+    {file = "klayout-0.30.7.tar.gz", hash = "sha256:faef254893556a27c42f164acd0e33b7e7a4d2d0e662696cf2d2ef8e4793b6f7"},
 ]
 
 [[package]]
@@ -1713,8 +1726,8 @@ files = [
 
 [[package]]
 name = "pdkmaster"
-version = "0.12.1.dev30"
-requires_python = "~=3.8"
+version = "0.12.1.dev33"
+requires_python = "~=3.9"
 editable = true
 path = "../deps/PDKMaster"
 summary = "ASIC PDK Manager and Design Framework"
@@ -1722,8 +1735,8 @@ groups = ["dev"]
 
 [[package]]
 name = "pdkmaster-io-klayout"
-version = "0.1.9.dev2"
-requires_python = "~=3.8"
+version = "0.1.9.dev4"
+requires_python = "~=3.9"
 editable = true
 path = "../deps/pdkmaster-io-klayout"
 summary = "KLayout interoperation for PDKMaster"
@@ -1736,17 +1749,16 @@ dependencies = [
 
 [[package]]
 name = "pdkmaster-io-spice"
-version = "0.1.0"
-requires_python = ">=3.8"
+version = "0.1.1.dev14"
+requires_python = "~=3.9"
+editable = true
+path = "../deps/pdkmaster-io-spice"
 summary = "PDKMaster integration with SPICE simulators"
 groups = ["dev"]
 dependencies = [
     "PDKMaster~=0.12.0",
     "PySpice>=1.5",
-]
-files = [
-    {file = "pdkmaster_io_spice-0.1.0-py3-none-any.whl", hash = "sha256:41459ef01338a85025a36a380f3937716bbf9e343255ad8c78560bb2c9e6a322"},
-    {file = "pdkmaster_io_spice-0.1.0.tar.gz", hash = "sha256:0fa03b69c7e857fea78b6c5104c848672d00eef95ede78672ce383a3e8fd01e9"},
+    "spicelib>=1.4.9",
 ]
 
 [[package]]
@@ -1867,38 +1879,13 @@ files = [
 
 [[package]]
 name = "pip"
-version = "25.3"
+version = "26.0.1"
 requires_python = ">=3.9"
 summary = "The PyPA recommended tool for installing Python packages."
 groups = ["dev"]
-marker = "python_version >= \"3.12\""
 files = [
-    {file = "pip-25.3-py3-none-any.whl", hash = "sha256:9655943313a94722b7774661c21049070f6bbb0a1516bf02f7c8d5d9201514cd"},
-    {file = "pip-25.3.tar.gz", hash = "sha256:8d0538dbbd7babbd207f261ed969c65de439f6bc9e5dbd3b3b9a77f25d95f343"},
-]
-
-[[package]]
-name = "pip"
-version = "25.0.1"
-requires_python = ">=3.8"
-summary = "The PyPA recommended tool for installing Python packages."
-groups = ["dev"]
-marker = "python_version < \"3.12\" and python_version >= \"3.8\""
-files = [
-    {file = "pip-25.0.1-py3-none-any.whl", hash = "sha256:c46efd13b6aa8279f33f2864459c8ce587ea6a1a59ee20de055868d8f7688f7f"},
-    {file = "pip-25.0.1.tar.gz", hash = "sha256:88f96547ea48b940a3a385494e181e29fb8637898f88d88737c5049780f196ea"},
-]
-
-[[package]]
-name = "pkgutil-resolve-name"
-version = "1.3.10"
-requires_python = ">=3.6"
-summary = "Resolve a name to an object."
-groups = ["dev"]
-marker = "python_version < \"3.9\" and python_version >= \"3.8\""
-files = [
-    {file = "pkgutil_resolve_name-1.3.10-py3-none-any.whl", hash = "sha256:ca27cc078d25c5ad71a9de0a7a330146c4e014c2462d9af19c6b828280649c5e"},
-    {file = "pkgutil_resolve_name-1.3.10.tar.gz", hash = "sha256:357d6c9e6a755653cfd78893817c0853af365dd51ec97f3d358a819373bbd174"},
+    {file = "pip-26.0.1-py3-none-any.whl", hash = "sha256:bdb1b08f4274833d62c1aa29e20907365a2ceb950410df15fc9521bad440122b"},
+    {file = "pip-26.0.1.tar.gz", hash = "sha256:c4037d8a277c89b320abe636d59f91e6d0922d08a05b60e85e53b296613346d8"},
 ]
 
 [[package]]
@@ -2060,17 +2047,6 @@ groups = ["dev"]
 files = [
     {file = "python-json-logger-2.0.7.tar.gz", hash = "sha256:23e7ec02d34237c5aa1e29a070193a4ea87583bb4e7f8fd06d3de8264c4b2e1c"},
     {file = "python_json_logger-2.0.7-py3-none-any.whl", hash = "sha256:f380b826a991ebbe3de4d897aeec42760035ac760345e57b812938dc8b35e2bd"},
-]
-
-[[package]]
-name = "pytz"
-version = "2024.2"
-summary = "World timezone definitions, modern and historical"
-groups = ["dev"]
-marker = "python_version < \"3.9\" and python_version >= \"3.8\""
-files = [
-    {file = "pytz-2024.2-py2.py3-none-any.whl", hash = "sha256:31c7c1817eb7fae7ca4b8c7ee50c72f93aa2dd863de768e1ef4245d426aa0725"},
-    {file = "pytz-2024.2.tar.gz", hash = "sha256:2aa355083c50a0f93fa581709deac0c9ad65cca8a9e9beac660adcbd493c798a"},
 ]
 
 [[package]]
@@ -2495,36 +2471,34 @@ files = [
 
 [[package]]
 name = "scipy"
-version = "1.10.1"
-requires_python = "<3.12,>=3.8"
+version = "1.13.1"
+requires_python = ">=3.9"
 summary = "Fundamental algorithms for scientific computing in Python"
 groups = ["dev"]
-marker = "python_version < \"3.12\" and python_version >= \"3.8\""
+marker = "python_version < \"3.12\" and python_version >= \"3.9\""
 dependencies = [
-    "numpy<1.27.0,>=1.19.5",
+    "numpy<2.3,>=1.22.4",
 ]
 files = [
-    {file = "scipy-1.10.1-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:e7354fd7527a4b0377ce55f286805b34e8c54b91be865bac273f527e1b839019"},
-    {file = "scipy-1.10.1-cp310-cp310-macosx_12_0_arm64.whl", hash = "sha256:4b3f429188c66603a1a5c549fb414e4d3bdc2a24792e061ffbd607d3d75fd84e"},
-    {file = "scipy-1.10.1-cp310-cp310-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:1553b5dcddd64ba9a0d95355e63fe6c3fc303a8fd77c7bc91e77d61363f7433f"},
-    {file = "scipy-1.10.1-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:4c0ff64b06b10e35215abce517252b375e580a6125fd5fdf6421b98efbefb2d2"},
-    {file = "scipy-1.10.1-cp310-cp310-win_amd64.whl", hash = "sha256:fae8a7b898c42dffe3f7361c40d5952b6bf32d10c4569098d276b4c547905ee1"},
-    {file = "scipy-1.10.1-cp311-cp311-macosx_10_9_x86_64.whl", hash = "sha256:0f1564ea217e82c1bbe75ddf7285ba0709ecd503f048cb1236ae9995f64217bd"},
-    {file = "scipy-1.10.1-cp311-cp311-macosx_12_0_arm64.whl", hash = "sha256:d925fa1c81b772882aa55bcc10bf88324dadb66ff85d548c71515f6689c6dac5"},
-    {file = "scipy-1.10.1-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:aaea0a6be54462ec027de54fca511540980d1e9eea68b2d5c1dbfe084797be35"},
-    {file = "scipy-1.10.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:15a35c4242ec5f292c3dd364a7c71a61be87a3d4ddcc693372813c0b73c9af1d"},
-    {file = "scipy-1.10.1-cp311-cp311-win_amd64.whl", hash = "sha256:43b8e0bcb877faf0abfb613d51026cd5cc78918e9530e375727bf0625c82788f"},
-    {file = "scipy-1.10.1-cp38-cp38-macosx_10_9_x86_64.whl", hash = "sha256:5678f88c68ea866ed9ebe3a989091088553ba12c6090244fdae3e467b1139c35"},
-    {file = "scipy-1.10.1-cp38-cp38-macosx_12_0_arm64.whl", hash = "sha256:39becb03541f9e58243f4197584286e339029e8908c46f7221abeea4b749fa88"},
-    {file = "scipy-1.10.1-cp38-cp38-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:bce5869c8d68cf383ce240e44c1d9ae7c06078a9396df68ce88a1230f93a30c1"},
-    {file = "scipy-1.10.1-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:07c3457ce0b3ad5124f98a86533106b643dd811dd61b548e78cf4c8786652f6f"},
-    {file = "scipy-1.10.1-cp38-cp38-win_amd64.whl", hash = "sha256:049a8bbf0ad95277ffba9b3b7d23e5369cc39e66406d60422c8cfef40ccc8415"},
-    {file = "scipy-1.10.1-cp39-cp39-macosx_10_9_x86_64.whl", hash = "sha256:cd9f1027ff30d90618914a64ca9b1a77a431159df0e2a195d8a9e8a04c78abf9"},
-    {file = "scipy-1.10.1-cp39-cp39-macosx_12_0_arm64.whl", hash = "sha256:79c8e5a6c6ffaf3a2262ef1be1e108a035cf4f05c14df56057b64acc5bebffb6"},
-    {file = "scipy-1.10.1-cp39-cp39-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:51af417a000d2dbe1ec6c372dfe688e041a7084da4fdd350aeb139bd3fb55353"},
-    {file = "scipy-1.10.1-cp39-cp39-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:1b4735d6c28aad3cdcf52117e0e91d6b39acd4272f3f5cd9907c24ee931ad601"},
-    {file = "scipy-1.10.1-cp39-cp39-win_amd64.whl", hash = "sha256:7ff7f37b1bf4417baca958d254e8e2875d0cc23aaadbe65b3d5b3077b0eb23ea"},
-    {file = "scipy-1.10.1.tar.gz", hash = "sha256:2cf9dfb80a7b4589ba4c40ce7588986d6d5cebc5457cad2c2880f6bc2d42f3a5"},
+    {file = "scipy-1.13.1-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:20335853b85e9a49ff7572ab453794298bcf0354d8068c5f6775a0eabf350aca"},
+    {file = "scipy-1.13.1-cp310-cp310-macosx_12_0_arm64.whl", hash = "sha256:d605e9c23906d1994f55ace80e0125c587f96c020037ea6aa98d01b4bd2e222f"},
+    {file = "scipy-1.13.1-cp310-cp310-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:cfa31f1def5c819b19ecc3a8b52d28ffdcc7ed52bb20c9a7589669dd3c250989"},
+    {file = "scipy-1.13.1-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:f26264b282b9da0952a024ae34710c2aff7d27480ee91a2e82b7b7073c24722f"},
+    {file = "scipy-1.13.1-cp310-cp310-musllinux_1_1_x86_64.whl", hash = "sha256:eccfa1906eacc02de42d70ef4aecea45415f5be17e72b61bafcfd329bdc52e94"},
+    {file = "scipy-1.13.1-cp310-cp310-win_amd64.whl", hash = "sha256:2831f0dc9c5ea9edd6e51e6e769b655f08ec6db6e2e10f86ef39bd32eb11da54"},
+    {file = "scipy-1.13.1-cp311-cp311-macosx_10_9_x86_64.whl", hash = "sha256:27e52b09c0d3a1d5b63e1105f24177e544a222b43611aaf5bc44d4a0979e32f9"},
+    {file = "scipy-1.13.1-cp311-cp311-macosx_12_0_arm64.whl", hash = "sha256:54f430b00f0133e2224c3ba42b805bfd0086fe488835effa33fa291561932326"},
+    {file = "scipy-1.13.1-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:e89369d27f9e7b0884ae559a3a956e77c02114cc60a6058b4e5011572eea9299"},
+    {file = "scipy-1.13.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:a78b4b3345f1b6f68a763c6e25c0c9a23a9fd0f39f5f3d200efe8feda560a5fa"},
+    {file = "scipy-1.13.1-cp311-cp311-musllinux_1_1_x86_64.whl", hash = "sha256:45484bee6d65633752c490404513b9ef02475b4284c4cfab0ef946def50b3f59"},
+    {file = "scipy-1.13.1-cp311-cp311-win_amd64.whl", hash = "sha256:5713f62f781eebd8d597eb3f88b8bf9274e79eeabf63afb4a737abc6c84ad37b"},
+    {file = "scipy-1.13.1-cp39-cp39-macosx_10_9_x86_64.whl", hash = "sha256:436bbb42a94a8aeef855d755ce5a465479c721e9d684de76bf61a62e7c2b81d5"},
+    {file = "scipy-1.13.1-cp39-cp39-macosx_12_0_arm64.whl", hash = "sha256:8335549ebbca860c52bf3d02f80784e91a004b71b059e3eea9678ba994796a24"},
+    {file = "scipy-1.13.1-cp39-cp39-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:d533654b7d221a6a97304ab63c41c96473ff04459e404b83275b60aa8f4b7004"},
+    {file = "scipy-1.13.1-cp39-cp39-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:637e98dcf185ba7f8e663e122ebf908c4702420477ae52a04f9908707456ba4d"},
+    {file = "scipy-1.13.1-cp39-cp39-musllinux_1_1_x86_64.whl", hash = "sha256:a014c2b3697bde71724244f63de2476925596c24285c7a637364761f8710891c"},
+    {file = "scipy-1.13.1-cp39-cp39-win_amd64.whl", hash = "sha256:392e4ec766654852c25ebad4f64e4e584cf19820b980bc04960bca0b0cd6eaa2"},
+    {file = "scipy-1.13.1.tar.gz", hash = "sha256:095a87a0312b08dfd6a6155cbbd310a8c51800fc931b8c0b84003014b874ed3c"},
 ]
 
 [[package]]
@@ -2583,6 +2557,44 @@ files = [
 ]
 
 [[package]]
+name = "spicelib"
+version = "1.5.1"
+requires_python = "<4.0,>=3.10"
+summary = "A set of tools to Automate Spice simulations"
+groups = ["dev"]
+marker = "python_version >= \"3.12\""
+dependencies = [
+    "clipin",
+    "matplotlib",
+    "numpy",
+    "psutil",
+    "scipy",
+]
+files = [
+    {file = "spicelib-1.5.1-py3-none-any.whl", hash = "sha256:c6aab79a5ca5fa8e5f5b8e648f8199ebd8e8acfa43179de9980fdb17d78d9edc"},
+    {file = "spicelib-1.5.1.tar.gz", hash = "sha256:33e444af4b388da6901b16b9562b1a60f251978806eb4199ed9325478fe54be6"},
+]
+
+[[package]]
+name = "spicelib"
+version = "1.4.9"
+requires_python = "<4.0,>=3.9"
+summary = "A set of tools to Automate Spice simulations"
+groups = ["dev"]
+marker = "python_version < \"3.12\" and python_version >= \"3.9\""
+dependencies = [
+    "clipin",
+    "matplotlib",
+    "numpy",
+    "psutil",
+    "scipy",
+]
+files = [
+    {file = "spicelib-1.4.9-py3-none-any.whl", hash = "sha256:b14cf1564ee9b545d3a211312c301aa0ce834f292f34c4da9faeca411be91ba7"},
+    {file = "spicelib-1.4.9.tar.gz", hash = "sha256:d5c85a458fad797c80e1817e62b948317739aa217c43275e8f4fc792ff63f286"},
+]
+
+[[package]]
 name = "stack-data"
 version = "0.6.3"
 summary = "Extract data from python stack frames and tracebacks for informative displays"
@@ -2633,7 +2645,7 @@ version = "2.1.0"
 requires_python = ">=3.8"
 summary = "A lil' TOML parser"
 groups = ["dev"]
-marker = "python_version < \"3.11\" and python_version >= \"3.8\""
+marker = "python_version < \"3.11\" and python_version >= \"3.9\""
 files = [
     {file = "tomli-2.1.0-py3-none-any.whl", hash = "sha256:a5c57c3d1c56f5ccdf89f6523458f60ef716e210fc47c4cfb188c5ba473e0391"},
     {file = "tomli-2.1.0.tar.gz", hash = "sha256:3f646cae2aec94e17d04973e4249548320197cfabdf130015d023de4b74d8ab8"},
@@ -2687,7 +2699,7 @@ version = "4.12.2"
 requires_python = ">=3.8"
 summary = "Backported and Experimental Type Hints for Python 3.8+"
 groups = ["dev"]
-marker = "python_version < \"3.11\" and python_version >= \"3.8\""
+marker = "python_version < \"3.11\" and python_version >= \"3.9\""
 files = [
     {file = "typing_extensions-4.12.2-py3-none-any.whl", hash = "sha256:04e5ca0351e0f3f85c6853954072df659d0d13fac324d0072316b67d7794700d"},
     {file = "typing_extensions-4.12.2.tar.gz", hash = "sha256:1a7ead55c7e559dd4dee8856e3a88b41225abfe1ce8df57b7c13915fe121ffb8"},
@@ -2777,7 +2789,7 @@ version = "3.20.2"
 requires_python = ">=3.8"
 summary = "Backport of pathlib-compatible object wrapper for zip files"
 groups = ["dev"]
-marker = "python_version < \"3.10\" and python_version >= \"3.8\""
+marker = "python_version < \"3.10\" and python_version >= \"3.9\""
 files = [
     {file = "zipp-3.20.2-py3-none-any.whl", hash = "sha256:a817ac80d6cf4b23bf7f2828b7cabf326f15a001bea8b1f9b49631780ba28350"},
     {file = "zipp-3.20.2.tar.gz", hash = "sha256:bc9eb26f4506fda01b81bcde0ca78103b6e62f991b381fec825435c836edbc29"},

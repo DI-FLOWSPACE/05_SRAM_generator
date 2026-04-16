@@ -1,6 +1,7 @@
 *.gds
 *.gds.gz
-*.oas
+/SRAMBlocksTest.oas
+/SRAMBlocksTest_labels.oas
 *.spi
 *.log
 

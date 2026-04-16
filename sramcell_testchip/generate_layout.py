@@ -10,7 +10,11 @@ from pdkmaster import design as _dsgn
 from pdkmaster.design import library as _lbry, factory as _fab
 from pdkmaster.io.klayout import merge, export2db
 
-from c4m.flexmem import SP6TSpecification, SP6TFactory, DP8TSpecification, DP8TFactory
+from c4m.flexmem import (
+    NMOSSpecification, PMOSSpecification,
+    SP6TCellSpecification, SP6TSpecification, SP6TFactory,
+    DP8TCellSpecification, DP8TSpecification, DP8TFactory,
+)
 
 from c4m.pdk import ihpsg13g2
 from c4m.pdk.ihpsg13g2 import (
@@ -29,6 +33,17 @@ pya: Any
 
 from support import *
 from oldsram import *
+
+
+#
+# Dummy abstract method
+
+class SPFactory(SP6TFactory):
+    def block(self, *_, words: int, word_size: int, we_size: int = 1, cell_name: str | None = None, **child_kwargs):
+        raise NotImplementedError
+class DPFactory(DP8TFactory):
+    def block(self, *_, words: int, word_size: int, we_size: int = 1, cell_name: str | None = None, **child_kwargs):
+        raise NotImplementedError
 
 
 #
@@ -102,18 +117,19 @@ for var in variations:
     sp6t_name, sp6t_label = get_sp_texts()
 
     sp6t_spec = SP6TSpecification(
-        name_prefix=sp6t_name, thin_layout=True,
         nmos=nmos, pmos=pmos,
         stdcellfab=ihpsg13g2.stdcellfab,
-        pu_l=0.13, pu_w=pu_w, pd_l=0.13, pd_w=pd_w, pg_l=0.13, pg_w=pg_w,
-        bulkconn_in_bitcell=False, cell_toppolyconn=True,
-        precharge_w=0.50, colmux_w=4.00, writedrive_w=4.00,
-        wldrive_nmos_w=0.50, wldrive_pmos_w=1.00,
+        cell_spec=SP6TCellSpecification(
+            pu_spec=PMOSSpecification(w=pu_w), pd_spec=NMOSSpecification(w=pd_w),
+            pg_spec=NMOSSpecification(w=pg_w),
+            thin_layout=True, with_bulkconn=False, rows_between_bulkconn=16,
+            layoutfab=None, marker=None,
+        ),
         prbound=prbound,
-        rows_between_bulkconn=16,
     )
-    sp6t_fab = SP6TFactory(
+    sp6t_fab = SPFactory(
         lib=testlib, cktfab=cktfab, layoutfab=layoutfab, spec=sp6t_spec,
+        name_prefix=sp6t_name,
     )
 
     sp6t_frame = PadFrame(label=sp6t_label, bondpad=pad)
@@ -129,18 +145,19 @@ for var in variations:
     dp8t_name, dp8t_label = get_dp_texts()
 
     dp8t_spec = DP8TSpecification(
-        name_prefix=dp8t_name, thin_layout=True,
         nmos=nmos, pmos=pmos,
         stdcellfab=ihpsg13g2.stdcellfab,
-        pu_l=0.13, pu_w=pu_w, pd_l=0.13, pd_w=pd_w, pg_l=0.13, pg_w=pg_w,
-        bulkconn_in_bitcell=False,
-        precharge_w=0.50, colmux_w=4.00, writedrive_w=4.00,
-        wldrive_nmos_w=0.50, wldrive_pmos_w=1.00,
+        cell_spec=DP8TCellSpecification(
+            pu_spec=PMOSSpecification(w=pu_w), pd_spec=NMOSSpecification(w=pd_w),
+            pg_spec=NMOSSpecification(w=pg_w),
+            thin_layout=True, with_bulkconn=False, rows_between_bulkconn=16,
+            layoutfab=None, marker=None,
+        ),
         prbound=prbound,
-        rows_between_bulkconn=16,
     )
-    dp8t_fab = DP8TFactory(
+    dp8t_fab = DPFactory(
         lib=testlib, cktfab=cktfab, layoutfab=layoutfab, spec=dp8t_spec,
+        name_prefix=dp8t_name,
     )
 
     dp8t_frame = PadFrame(label=dp8t_label, bondpad=pad)
@@ -155,20 +172,6 @@ for var in variations:
 
 #
 # Thin layout variation with SRAM design rules
-with_SRAM_layer = True
-def add_sram_layer(fab: Union[SP6TFactory, DP8TFactory], sramlayer):
-    if with_SRAM_layer:
-        cells = (fab.bitcell(), fab.bitcell_connect_out(), fab.bulkconn())
-        if isinstance(fab, DP8TFactory):
-            cells += (
-                fab.bitcell_sharedwl(shared_wl=1),
-                fab.bitcell_sharedwl(shared_wl=2),
-            )
-        for cell in cells:
-            layout = cell.layout
-            bb = layout.bounds()
-            layout.add_shape(shape=bb, layer=sramlayer, net=None)
-
 for var in variations:
     pd_w = var.pd_w
     pg_w = var.pg_w
@@ -177,20 +180,20 @@ for var in variations:
     sp6t_name, sp6t_label = get_sp_texts()
 
     sp6t_spec = SP6TSpecification(
-        name_prefix=sp6t_name, thin_layout=True,
-        nmos=sramnmos, pmos=srampmos,
+        nmos=nmos, pmos=pmos,
         stdcellfab=ihpsg13g2.stdcellfab,
-        pu_l=0.13, pu_w=pu_w, pd_l=0.13, pd_w=pd_w, pg_l=0.13, pg_w=pg_w,
-        bulkconn_in_bitcell=False, cell_toppolyconn=True,
-        precharge_w=0.50, colmux_w=4.00, writedrive_w=4.00,
-        wldrive_nmos_w=0.50, wldrive_pmos_w=1.00,
-        prbound=sramprbound,
-        rows_between_bulkconn=16,
+        cell_spec=SP6TCellSpecification(
+            pu_spec=PMOSSpecification(w=pu_w), pd_spec=NMOSSpecification(w=pd_w),
+            pg_spec=NMOSSpecification(w=pg_w),
+            thin_layout=True, with_bulkconn=False, rows_between_bulkconn=16,
+            layoutfab=sramlayoutfab, marker=sramsram,
+        ),
+        prbound=prbound,
     )
-    sp6t_fab = SP6TFactory(
+    sp6t_fab = SPFactory(
         lib=sramtestlib, cktfab=sramcktfab, layoutfab=sramlayoutfab, spec=sp6t_spec,
+        name_prefix=sp6t_name,
     )
-    add_sram_layer(sp6t_fab, sramsram)
 
     cell = sp6t_fab.bitcell()
     sp6t_frame = PadFrame(label=sp6t_label, bondpad=pad)
@@ -206,20 +209,20 @@ for var in variations:
     dp8t_name, dp8t_label = get_dp_texts()
 
     dp8t_spec = DP8TSpecification(
-        name_prefix=dp8t_name, thin_layout=True,
-        nmos=sramnmos, pmos=srampmos,
+        nmos=nmos, pmos=pmos,
         stdcellfab=ihpsg13g2.stdcellfab,
-        pu_l=0.13, pu_w=pu_w, pd_l=0.13, pd_w=pd_w, pg_l=0.13, pg_w=pg_w,
-        bulkconn_in_bitcell=False,
-        precharge_w=0.50, colmux_w=4.00, writedrive_w=4.00,
-        wldrive_nmos_w=0.50, wldrive_pmos_w=1.00,
-        prbound=sramprbound,
-        rows_between_bulkconn=16,
+        cell_spec=DP8TCellSpecification(
+            pu_spec=PMOSSpecification(w=pu_w), pd_spec=NMOSSpecification(w=pd_w),
+            pg_spec=NMOSSpecification(w=pg_w),
+            thin_layout=True, with_bulkconn=False, rows_between_bulkconn=16,
+            layoutfab=sramlayoutfab, marker=sramsram,
+        ),
+        prbound=prbound,
     )
-    dp8t_fab = DP8TFactory(
+    dp8t_fab = DPFactory(
         lib=sramtestlib, cktfab=sramcktfab, layoutfab=sramlayoutfab, spec=dp8t_spec,
+        name_prefix=dp8t_name,
     )
-    add_sram_layer(dp8t_fab, sramsram)
 
     dp8t_frame = PadFrame(label=dp8t_label, bondpad=pad)
     dp8t_tsframe = DP8TTestStructFrame(
@@ -241,20 +244,20 @@ for var in variations:
     sp6t_name, sp6t_label = get_sp_texts()
 
     sp6t_spec = SP6TSpecification(
-        name_prefix=sp6t_name, thin_layout=True,
-        nmos=oldsramnmos, pmos=oldsrampmos,
+        nmos=nmos, pmos=pmos,
         stdcellfab=ihpsg13g2.stdcellfab,
-        pu_l=0.13, pu_w=pu_w, pd_l=0.13, pd_w=pd_w, pg_l=0.13, pg_w=pg_w,
-        bulkconn_in_bitcell=False, cell_toppolyconn=True,
-        precharge_w=0.50, colmux_w=4.00, writedrive_w=4.00,
-        wldrive_nmos_w=0.50, wldrive_pmos_w=1.00,
-        prbound=oldsramprbound,
-        rows_between_bulkconn=16,
+        cell_spec=SP6TCellSpecification(
+            pu_spec=PMOSSpecification(w=pu_w), pd_spec=NMOSSpecification(w=pd_w),
+            pg_spec=NMOSSpecification(w=pg_w),
+            thin_layout=True, with_bulkconn=False, rows_between_bulkconn=16,
+            layoutfab=oldsramlayoutfab, marker=sramsram,
+        ),
+        prbound=prbound,
     )
-    sp6t_fab = SP6TFactory(
+    sp6t_fab = SPFactory(
         lib=oldsramtestlib, cktfab=oldsramcktfab, layoutfab=oldsramlayoutfab, spec=sp6t_spec,
+        name_prefix=sp6t_name,
     )
-    add_sram_layer(sp6t_fab, oldsramsram)
 
     cell = sp6t_fab.bitcell()
     sp6t_frame = PadFrame(label=sp6t_label, bondpad=pad)
@@ -270,20 +273,20 @@ for var in variations:
     dp8t_name, dp8t_label = get_dp_texts()
 
     dp8t_spec = DP8TSpecification(
-        name_prefix=dp8t_name, thin_layout=True,
-        nmos=oldsramnmos, pmos=oldsrampmos,
+        nmos=nmos, pmos=pmos,
         stdcellfab=ihpsg13g2.stdcellfab,
-        pu_l=0.13, pu_w=pu_w, pd_l=0.13, pd_w=pd_w, pg_l=0.13, pg_w=pg_w,
-        bulkconn_in_bitcell=False,
-        precharge_w=0.50, colmux_w=4.00, writedrive_w=4.00,
-        wldrive_nmos_w=0.50, wldrive_pmos_w=1.00,
-        prbound=oldsramprbound,
-        rows_between_bulkconn=16,
+        cell_spec=DP8TCellSpecification(
+            pu_spec=PMOSSpecification(w=pu_w), pd_spec=NMOSSpecification(w=pd_w),
+            pg_spec=NMOSSpecification(w=pg_w),
+            thin_layout=True, with_bulkconn=False, rows_between_bulkconn=16,
+            layoutfab=oldsramlayoutfab, marker=sramsram,
+        ),
+        prbound=prbound,
     )
-    dp8t_fab = DP8TFactory(
+    dp8t_fab = DPFactory(
         lib=oldsramtestlib, cktfab=oldsramcktfab, layoutfab=oldsramlayoutfab, spec=dp8t_spec,
+        name_prefix=dp8t_name,
     )
-    add_sram_layer(dp8t_fab, oldsramsram)
 
     dp8t_frame = PadFrame(label=dp8t_label, bondpad=pad)
     dp8t_tsframe = DP8TTestStructFrame(
@@ -317,17 +320,19 @@ sp6t_teststructframes.append(sp6t_tsframe)
 sp6t_name, sp6t_label = get_sp_texts()
 
 sp6t_spec = SP6TSpecification(
-    name_prefix=sp6t_name, thin_layout=False,
     nmos=nmos, pmos=pmos,
     stdcellfab=ihpsg13g2.stdcellfab,
-    pu_l=0.13, pu_w=0.30, pd_l=0.13, pd_w=0.30, pg_l=0.13, pg_w=0.30,
-    bulkconn_in_bitcell=True, cell_toppolyconn=True,
-    precharge_w=0.50, colmux_w=4.00, writedrive_w=4.00,
-    wldrive_nmos_w=0.50, wldrive_pmos_w=1.00,
+    cell_spec=SP6TCellSpecification(
+        pu_spec=PMOSSpecification(w=0.30), pd_spec=NMOSSpecification(w=0.30),
+        pg_spec=NMOSSpecification(w=0.30),
+        thin_layout=False, with_bulkconn=True,
+        layoutfab=None, marker=None,
+    ),
     prbound=prbound,
 )
-sp6t_fab = SP6TFactory(
+sp6t_fab = SPFactory(
     lib=testlib, cktfab=cktfab, layoutfab=layoutfab, spec=sp6t_spec,
+    name_prefix=sp6t_name,
 )
 
 sp6t_frame = PadFrame(label=sp6t_label, bondpad=pad)
@@ -375,14 +380,14 @@ for tsframe in (*sp6t_teststructframes, *dp8t_teststructframes):
     label = tsframe.padframe.label
     type_ = (
         "Old SP6T" if isinstance(fab, OldSP6TFactory)
-        else "SP6T" if isinstance(fab, SP6TFactory)
+        else "SP6T" if isinstance(fab, SPFactory)
         else "DP8T"
     )
-    if not spec.thin_layout:
+    if not spec.cell_spec.thin_layout:
         type_ += "Classic"
-    pd_w = spec.pd_w
-    pg_w = spec.pg_w
-    pu_w = spec.pu_w
+    pd_w = spec.cell_spec.pd_spec.w
+    pg_w = spec.cell_spec.pg_spec.w
+    pu_w = spec.cell_spec.pu_spec.w
     rules = (
         "regular" if lib.name=="testlib"
         else "this" if (lib.name=="sramtestlib") and not isinstance(fab, OldSP6TFactory)
@@ -417,13 +422,13 @@ with open("TestStructures_table.md", "w") as f:
 frame_pitchx = 250.0
 top_c2l = top_cell.new_circuit2layout()
 
-def promote_ports(*, name: str, d: _dsgn.DeviceDataT):
+def promote_ports(*, name: str, d: _dsgn.InstanceDataT):
     inst = cast(_dsgn.CellInstanceT, d.instance)
     for port in inst.ports:
         net_name = "vss" if port.name == "vss" else f"{name}_{port.name}"
         net = top_ckt.nets[net_name]
         for shape in d.filter_shapes(prim=passiv.pin, net=net, depth=1, split=True):
-            top_c2l.add_wire(net=net, wire=passiv, shape=shape, pin=True)
+            top_c2l.new_wire(net=net, wire=passiv, shape=shape, pin=True)
 
 for i, tsframe in enumerate(sp6t_teststructframes):
     name = tsframe.name.lower()
