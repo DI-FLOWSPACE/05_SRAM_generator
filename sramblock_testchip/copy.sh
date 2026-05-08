@@ -12,7 +12,9 @@ updatad=$upd/design_data
 cp doc_README.md $upd/doc/README.md
 for f in \
   BlocksTestchip_Top.png BlocksTestchip_Top_PinNr.png \
-  insr_schema.png outsr_schema.png SR_Signals.ods \
+  insr_schema.png outsr_schema.png top_schema.png \
+  shift_in.png execute.png shift_out.png delay_cal.png \
+  SR_Signals.ods \
   PadRing_PinOut.ods SP01_PinOut.png DP01_PinOut.png
 do
   cp $f $upd/doc/
