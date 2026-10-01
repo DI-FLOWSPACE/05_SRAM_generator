@@ -1,6 +1,7 @@
 /PerfStructures.*
 *.spi
-*.raw
-*.log
+/testbenches
+/raw
+/log
 
 /lvs
