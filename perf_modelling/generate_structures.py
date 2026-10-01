@@ -21,6 +21,9 @@ from c4m.pdk.ihpsg13g2 import (
 import pya
 pya: Any
 
+from config import *
+
+
 prims = tech.primitives
 m2 = cast(_prm.MetalWire, prims["Metal2"])
 m3 = cast(_prm.MetalWire, prims["Metal3"])
@@ -87,13 +90,10 @@ def array_conn(sub_cell: _fab.FactoryCell):
 
     return cell
 
-bitarray_columnss = tuple(2**n for n in range(4, 10 + 1))
-bitarray_rowss = tuple(2**n for n in range(4, 10 + 1))
 bitarray_cols = tuple(
     array_conn(sp6tfab.bitarray(rows=4, columns=columns, outer_bulkconn=True))
     for columns in bitarray_columnss
 )
-bitarray_rowss = tuple(2**n for n in range(4, 10 + 1))
 bitarray_rows = tuple(
     array_conn(sp6tfab.bitarray(rows=2**p, columns=4, outer_bulkconn=True))
     for p in range(4, (10 + 1))
@@ -105,10 +105,10 @@ print("Generating word line drivers")
 ###
 wldrivers = tuple(
     sp6tfab.wordlinedriver(spec=WLDriverSpecification(
-        nmos_spec=NMOSSpecification(w=(2**n)*0.25),
-        pmos_spec=PMOSSpecification(w=2*(2**n)*0.25),
+        nmos_spec=NMOSSpecification(w=d*0.25),
+        pmos_spec=PMOSSpecification(w=2*d*0.25),
     ))
-    for n in range(1, 5)
+    for d in wldriver_buf_drives
 )
 for wldriver in wldrivers:
     wldriver.layout
@@ -118,11 +118,8 @@ for wldriver in wldrivers:
 print("Generating clock generators")
 ###
 nonovlclocks = tuple(
-    sp6tfab.nonoverlapclock(spec=ClockGenSpecification(
-        stages=stages, in_1row=True,
-        prechargen_drive=3, decodeclk_drive=1, columnclk_drive=1, wlen_drive=4, ween_drive=1
-    ))
-    for stages in range(4, 13, 2)
+    sp6tfab.nonoverlapclock(stages=stages, in_1row=True, mirror_x=False)
+    for stages in nonovl_stagess
 )
 for cell in nonovlclocks:
     cell.layout
@@ -132,7 +129,7 @@ for cell in nonovlclocks:
 print("Generating column periphery")
 ###
 precharge_cells = tuple(
-    sp6tfab.precharge(spec=PrechargeSpecification(w=w)) for w in (0.30, 0.50, 0.75, 1.00)
+    sp6tfab.precharge(spec=PrechargeSpecification(w=w)) for w in pc_ws
 )
 rw_spec = RWSpecification(writepd_spec=NMOSSpecification(w=1.90), senseamp_write_1row=True)
 
