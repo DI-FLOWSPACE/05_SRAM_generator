@@ -254,13 +254,10 @@ clkfreq = 100e6
 clkperiod = 1/clkfreq
 ttrans = 0.2e-9
 
-tb_names: list[str] = []
-
 # inv1 for testing setup
 print("- inv1")
 tb_name = "inv1_tb"
 tb = tb_fab.new_cell(name=tb_name)
-tb_names.append(tb_name)
 ckt = tb.new_circuit()
 
 inst = ckt.instantiate(inv1, name="inv")
@@ -291,7 +288,6 @@ for n, (wldriver, bitarray) in enumerate(product(wldrivers, bitarray_cols)):
 
     tb_name = f"{wldriver.name}_{bitarray.name}_tb"
     tb = tb_fab.new_cell(name=tb_name)
-    tb_names.append(tb_name)
     ckt = tb.new_circuit()
 
     wldriver_inst = ckt.instantiate(wldriver, name="wldriver")
@@ -374,7 +370,6 @@ print("- bit line length")
 for bitarray, columnperiph in product(bitarray_rows, columnperiphs_4cm):
     tb_name = f"{bitarray.name}_{columnperiph.name}_tb"
     tb = tb_fab.new_cell(name=tb_name)
-    tb_names.append(tb_name)
     ckt = tb.new_circuit()
 
     columnperiph_inst = ckt.instantiate(columnperiph, name="colperiph")
@@ -484,7 +479,6 @@ print("- nonovlclk")
 for nonovlclk in nonovlclocks:
     tb_name = f"{nonovlclk.name}_tb"
     tb = tb_fab.new_cell(name=tb_name)
-    tb_names.append(tb_name)
     ckt = tb.new_circuit()
 
     out_ports = []
@@ -545,7 +539,6 @@ for columnperiph, n_inst, buf in product(
 ):
     tb_name = f"{columnperiph.name}_{n_inst}X_{buf.name[3:]}_tb"
     tb = tb_fab.new_cell(name=tb_name)
-    tb_names.append(tb_name)
     ckt = tb.new_circuit()
 
     colmux = columnperiph.colmux
@@ -688,7 +681,6 @@ for n_rowdecoder, buf in product(range(len(rowdecoders)), (buf1, buf2)):
 
     tb_name = f"{rowdecoder.name}_{buf.name[3:]}_tb"
     tb = tb_fab.new_cell(name=tb_name)
-    tb_names.append(tb_name)
     ckt = tb.new_circuit()
 
     inst = ckt.instantiate(rowdecoder, name="dec")
@@ -769,11 +761,3 @@ for n_rowdecoder, buf in product(range(len(rowdecoders)), (buf1, buf2)):
 
     with open(f"testbenches/{ckt.name}.spi", "w") as f:
         f.write(nl)
-
-
-# run script
-print("- tb run script")
-with open("run_all_tb.sh", "w") as f:
-    f.write("#!/bin/sh\n")
-    for tb_name in tb_names:
-        f.write(f"./run_tb.sh {tb_name}\n")
