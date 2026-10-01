@@ -2,6 +2,7 @@ from itertools import chain
 from pathlib import Path
 
 from config import *
+import analysis as _ana
 
 
 cwd = Path(__file__).parent
@@ -34,4 +35,19 @@ def task_run_tb():
             actions=(
                 f"./run_tb.sh {tb}",
             ),
+        )
+
+
+def task_analyze():
+    for data in ("nonovl", "rowdec", "wldriver", "colperiph", "bllength"):
+        raw_files = tuple(chain(*(
+            (f"raw/{tb}_lvmos_tt.raw", f"raw/{tb}_lvmos_ss.raw", f"raw/{tb}_lvmos_ff.raw")
+            for tb in tbs[data]
+        )))
+        pkl_file = f"data/{data}.pkl"
+        yield dict(
+            name=data,
+            file_dep=raw_files,
+            targets=(pkl_file,),
+            actions=(_ana.analyze_all[data],),
         )

@@ -2,6 +2,7 @@
 *.spi
 /testbenches
 /raw
+/data
 /log
 
 /lvs
