@@ -1,11 +1,14 @@
 [project]
-name = "sramblocks_testchip"
+name = "perf_modelling"
 version = "0.0.1"
 description = "Setup for the SRAM blocks test chip generator"
 authors = [
     {name = "Staf Verhaegen", email = "staf.verhaegen@chipflow.io"},
 ]
-dependencies = ["c4m-pdk-ihpsg13g2", "spicelib~=1.4"]
+dependencies = [
+    "c4m-pdk-ihpsg13g2",
+    "spicelib~=1.4",
+]
 requires-python = ">=3.10"
 readme = "README.md"
 license = {text = "AGPL-3.0-or-later OR GPL-2.0-or-later OR CERN-OHL-S-2.0+ OR Apache-2.0"}
@@ -18,23 +21,17 @@ dev = [
     "numpy>=2.3.2; python_version >= '3.12'",
     "scipy>=1.16.0; python_version >= '3.12'",
     "pip",
+    "doit>=0.37.0",
+    "pdkmaster",
+    "pdkmaster-io-spice",
+    "c4m-flexmem",
+    "pdkmaster-io-tasyag",
 ]
 
 
-[tool.pdm]
-distribution = false
-
-[tool.pdm.dev-dependencies]
-dev = [
-    "-e file:///${PROJECT_ROOT}/../deps/PDKMaster#egg=PDKMaster",
-    "-e file:///${PROJECT_ROOT}/../deps/pdkmaster-io-klayout#egg=pdkmaster-io-klayout",
-    "-e file:///${PROJECT_ROOT}/../deps/pdkmaster-io-spice#egg=pdkmaster-io-spice",
-    "-e file:///${PROJECT_ROOT}/../deps/c4m-flexcell#egg=c4m-flexcell",
-    "-e file:///${PROJECT_ROOT}/../deps/c4m-flexmem#egg=c4m-flexmem",
-    "-e file:///${PROJECT_ROOT}/../deps/c4m-pdk-ihpsg13g2#egg=c4m-pdk-ihpsg13g2",
-]
-
-[tool.pdm.scripts]
-structures = "generate_structures.py"
-lvs = "./lvs.sh"
-
+[tool.uv.sources]
+pdkmaster = { path = "../deps/PDKMaster", editable = true }
+pdkmaster-io-spice = { path = "../deps/pdkmaster-io-spice", editable = true }
+c4m-flexmem = { path = "../deps/c4m-flexmem", editable = true }
+c4m-pdk-ihpsg13g2 = { path = "../deps/c4m-pdk-ihpsg13g2", editable = true }
+pdkmaster-io-tasyag = { git = "https://gitlab.com/Chips4Makers/pdkmaster-io-tasyag.git" }

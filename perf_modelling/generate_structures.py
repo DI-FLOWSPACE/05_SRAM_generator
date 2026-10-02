@@ -9,7 +9,7 @@ from pdkmaster.design import circuit as _ckt, library as _lbry, factory as _fab
 from pdkmaster.io.klayout import merge, export2db
 
 from c4m.flexmem import (
-    ClockGenSpecification, NMOSSpecification, PMOSSpecification, PrechargeSpecification, WriteDriveSpecification,
+    NMOSSpecification, PMOSSpecification, PrechargeSpecification, RWSpecification,
     WLDriverSpecification, ColMuxSpecification, DecoderSpecification,
 )
 from c4m.pdk.ihpsg13g2 import (
@@ -134,14 +134,14 @@ print("Generating column periphery")
 precharge_cells = tuple(
     sp6tfab.precharge(spec=PrechargeSpecification(w=w)) for w in (0.30, 0.50, 0.75, 1.00)
 )
-writedrive_spec = WriteDriveSpecification(w=1.90)
+rw_spec = RWSpecification(writepd_spec=NMOSSpecification(w=1.90), senseamp_write_1row=True)
 
 colmux_spec = ColMuxSpecification(nmos_spec=NMOSSpecification(w=3.50), columns=4, single_row=True)
 colmux_cell = sp6tfab.colmux(spec=colmux_spec)
 columnperiphs_4cm = tuple(
     sp6tfab.columnperiphery(
         bits=2, precharge_cell=precharge_cell, colmux_cell=colmux_cell,
-        readwrite_cell=sp6tfab.readwrite(colmux_cell=colmux_cell, spec=writedrive_spec)
+        readwrite_cell=sp6tfab.readwrite(colmux_cell=colmux_cell, spec=rw_spec)
     )
     for precharge_cell in precharge_cells
 )
@@ -151,7 +151,7 @@ colmux_cell = sp6tfab.colmux(spec=colmux_spec)
 columnperiphs_8cm = tuple(
     sp6tfab.columnperiphery(
         bits=1, precharge_cell=precharge_cell, colmux_cell=colmux_cell,
-        readwrite_cell=sp6tfab.readwrite(colmux_cell=colmux_cell, spec=writedrive_spec)
+        readwrite_cell=sp6tfab.readwrite(colmux_cell=colmux_cell, spec=rw_spec)
     )
     for precharge_cell in precharge_cells
 )
@@ -164,7 +164,7 @@ for columnperiph in chain(columnperiphs_4cm, columnperiphs_8cm):
 print("Generating column decoders")
 ###
 columndecoders = (
-    sp6tfab.coldecoder(spec=DecoderSpecification(address_groups=(2,))),
+    sp6tfab.coldecoder(spec=DecoderSpecification(address_groups=(2,), rows=2)),
 )
 for columndecoder in columndecoders:
     columndecoder.layout
@@ -174,7 +174,7 @@ for columndecoder in columndecoders:
 print("Generating row decoders")
 ###
 rowdecspecs = tuple(
-    DecoderSpecification(address_groups=group)
+    DecoderSpecification(address_groups=group, rows=(3 if group[-1] == 2 else 2))
     for group in ((3,2), (3, 3), (3, 4))
 )
 wldriver_cell = sp6tfab.wordlinedriver(spec=WLDriverSpecification(

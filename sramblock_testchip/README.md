@@ -1,6 +1,6 @@
 # SRAM Blocks Test Chip
 
-This folder contains the source code for the Sep. 14, 2025 test chip tape-out.
+This folder contains the source code for the Sep. 14, 2025 test chip tape-out. It uses the latest version of submodules and resulting design may deviate from the tape-out. If one want the exact same layout as on the tape-out one needs to switch to [FlowSpace/TO_Sep2025 branch](https://github.com/DI-FLOWSPACE/05_SRAM_generator/tree/FlowSpace/TO_Sep2025/sramblock_testchip) and follow the instructions in that version of this file.
 
 ## Setup
 
@@ -48,3 +48,9 @@ The script `generate.sh` is used to generate the test structure. It can be run t
     % pdm generate
 
 Simulations are run for generating some of the documentation. This simulation that a ngspice binary with the propoer models for IHPSG13G2 is available in your path.
+
+Currently post-processing had to be implemented on the generate SPICE netlist file for LVS. This is because c4m-pdk-ihpsg13g2 does not handle the three-port resistor properly and the latest LVS deck checks for that. [Issue c4m-pdk-ihpsg13g2#6](https://gitlab.com/Chips4Makers/c4m-pdk-ihpsg13g2/-/work_items/6) has been filed.
+
+Also density checks now are failing; filed [issue IHP-Open-PDK#1372](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/1372).
+
+With the latest version of `c4m-pdk-ihpsg13g2` the LVS of SP01 fails. This is because the row decoder for this SRAM block is using three rows. This results the placement of the `a` pins not be monotonously increasing from bottom to top. This is an assumption the timing test structures make though. This issue has been filed as [c4m-flexmem#3](https://gitlab.com/Chips4Makers/c4m-flexmem/-/work_items/3).
