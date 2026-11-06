@@ -1,5 +1,4 @@
-/PerfStructures.*
-*.spi
+/PerfStructures*
 /testbenches
 /raw
 /data
