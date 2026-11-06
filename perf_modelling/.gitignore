@@ -4,4 +4,18 @@
 /data
 /log
 
+/SPBlocks*
+/DPBlocks*
+/*.yml
+*.inf
+*.lib
+*.cns
+*.dtx
+*.rcx
+*.rep
+*.loop
+*.stat
+*.stm
+*.tcl
+
 /lvs
