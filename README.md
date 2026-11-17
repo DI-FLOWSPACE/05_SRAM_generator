@@ -14,6 +14,11 @@ So when cloning the repository it is best to do it recursively:
 
     % git clone -b FlowSpace/dev --recursive git@github.com:DI-FLOWSPACE/05_SRAM_generator.git
 
-When updating code one should also update to the corresponding version of the git submodules.
+`FlowSpace/dev` can be replaced with other branch name if that is wanted. When updating code one should also update to the corresponding version of the git submodules.
 
     % git pull --recurse-submodules
+
+For switching to a different branch on an already checked out repository one can do it the following way:
+
+    % git checkout --recurse-submodules _BRANCH_NAME_
+

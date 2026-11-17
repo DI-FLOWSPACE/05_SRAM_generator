@@ -4,8 +4,9 @@ cell=SingleCell_TestStructures
 gds=$cell.gds
 spi=$cell.spi
 
-echo "Creating sealring"
-./generate_sealring.sh
+#echo "Creating sealring"
+#./generate_sealring.sh
+echo "Using stored sealring file"
 
 echo
 echo "Generating netlist and layout"
@@ -20,10 +21,11 @@ echo
 echo "Running DRC"
 ./run_drc.sh
 
-echo
-echo "Run cell design simulations"
-./designsim.sh
+#echo
+#echo "Run cell design simulations"
+#./designsim.sh
 
-echo
-echo "Copying files"
-./copy.sh
+#echo
+#echo "Copying files"
+#./copy.sh
+
