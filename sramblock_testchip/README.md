@@ -4,7 +4,16 @@ This folder contains the source code for the Sep. 14, 2025 test chip tape-out.
 
 ## Setup
 
+For reproducing the files as for tape-out one needs to be on the `FlowSpace/TO_Sep2025` branch with all the submodules on the right version. See [top README.md](../README.md) on how to get this branch. If you haven't checked out the repo yet one can do it the following way:
+
+    % git clone -b FlowSpace/TO_Sep2025 --recursive git@github.com:DI-FLOWSPACE/05_SRAM_generator.git
+    % cd 05_SRAM_generator/sramblock_testchip
+
 `pdm` is used to manage the development environment; git submodules are used to handle the code dependency that are under development without necessarily.
+
+### klayout
+
+In order to run dummy fill and run DRC the klayout has to be installed on your machine.
 
 ### pdm
 
@@ -23,16 +32,6 @@ Another option is to do it via `pipx`
 
 Versions of `pipx` and `pdm` provided as binary distribution packages are likely too old.
 
-### git submodules
-
-see [top read me](../README.md) for a more information on how to initialize and update the submodules.
-
-The `deps/c4m-pdk-ihpsg13g2` submodule needs to assemble the SPICE models for the simulations that will be run later on. In `deps/c4m-pdk-ihpsg13g2` run the following command:
-
-    % pdm install
-
-This will create a local environment but also assemble the needed python models.
-
 ### setting up `pdm` environment
 
 This is done using the `pdm` `install` command, to be run in this folder e.g.:
@@ -47,4 +46,3 @@ The script `generate.sh` is used to generate the test structure. It can be run t
 
     % pdm generate
 
-Simulations are run for generating some of the documentation. This simulation that a ngspice binary with the propoer models for IHPSG13G2 is available in your path.

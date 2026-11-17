@@ -34,8 +34,7 @@ dev = [
 
 [tool.pdm.scripts]
 generate = "./generate.sh"
-sealring = "./generate_sealring.sh"
+fill = "./fill_design.sh"
 drc = "./run_drc.sh"
-designsim = "./designsim.sh"
 copy = "./copy.sh"
-dev_lvs = "./dev_lvs.sh"
+

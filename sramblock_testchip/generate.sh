@@ -19,6 +19,6 @@ echo
 echo "Running DRC"
 ./run_drc.sh
 
-echo
-echo "Copying files"
-./copy.sh
+#echo
+#echo "Copying files"
+#./copy.sh

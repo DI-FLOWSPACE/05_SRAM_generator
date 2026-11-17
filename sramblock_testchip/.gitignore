@@ -1,6 +1,7 @@
 *.gds
 *.gds.gz
 *.oas
+!SRAMBlocksTest_Pads.oas
 *.spi
 
 /drc
