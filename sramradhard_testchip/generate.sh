@@ -30,6 +30,7 @@ echo "Running DRC"
 echo "Running LVS"
 ./run_lvs_all.sh
 
-echo
-echo "Copying files (only docs)"
-./copy.sh
+#echo
+#echo "Copying files (only docs)"
+#./copy.sh
+
