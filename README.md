@@ -15,7 +15,7 @@ The latter four directories are also all the steps performed in this FlowSpace p
 
 ## Setup
 
-The main branch now reflects the state of repo at closure of this project. Clone the repository with recursively as git submodules are used amd they need to be initialized and kept up to date:
+The main branch now reflects the state of repo at closure of this project. Clone the repository recursively as git submodules are used and they need to be initialized and kept on the right commit:
 
     % git clone --recursive git@github.com:DI-FLOWSPACE/05_SRAM_generator.git
 
