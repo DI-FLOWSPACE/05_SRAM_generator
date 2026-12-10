@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later OR GPL-2.0-or-later OR CERN-OHL-S-2.0+ OR Apache-2.0
 cell=SRAMBlocksTest
 gds=$cell.oas
+gds_fill=SRAMBlocksTest_filled.gds.gz
 gds_labels=${cell}_labels.oas
 spi_labels=${cell}_labels_nopadring.spi
 
@@ -17,7 +18,7 @@ echo "Doing dummy fill"
 
 echo
 echo "Running DRC"
-./run_drc.sh
+./run_drc.sh ${gds_fill}
 
 echo
 echo "Running LVS for ..."
@@ -30,6 +31,6 @@ echo "... SP03"
 echo "... DP01"
 ./run_lvs.sh DP01 | grep INFO
 
-echo
-echo "Copying files (only docs)"
-./copy.sh
+# echo
+# echo "Copying files (only docs)"
+# ./copy.sh

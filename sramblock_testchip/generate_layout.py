@@ -2123,10 +2123,23 @@ top_cell.insert(pya.CellInstArray(pads_idx, pya.Trans(0, 0)))
 kldb.write("SRAMBlocksTest_labels.oas", klsaveopt)
 
 # write netlist
-with open("SRAMBlocksTest_labels_nopadring.spi", "w") as f:
-    f.write(ihpsg13g2.netlistfab.export_library(
-        testlib, incl_dummysubcircuits=True,
-    ))
+with open("RadHardSRAMTest_labels_nopadring.spi", "w") as f:
+    def postprocess() -> Iterable[str]:
+        disable = False
+        for line in ihpsg13g2.netlistfab.export_library(
+            testlib, incl_dummysubcircuits=True,
+        ).splitlines():
+            if not disable:
+                if not line.startswith((".subckt rsil", ".subckt rppd")):
+                    yield line
+                else:
+                    yield "* " + line
+                    disable = True
+            else:
+                yield "* " + line
+                disable = not line.startswith(".ends")
+
+    f.write("\n".join(postprocess()))
 
 print("Design with labels exported")
 

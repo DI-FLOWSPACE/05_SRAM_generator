@@ -1,0 +1,49 @@
+The following inputs where used on https://wavedrom.com/editor.html and then exported as PNG.
+
+shift_in:
+---------
+{signal: [
+  {name: 'in_srin', wave: 'x.3.4.2|6.7.', phase: 0.5},
+  {name: 'in_shift', wave: 'lp.|..', period: 2},
+]}
+
+execute:
+--------
+{signal: [
+  {name: 'in_latch', wave: '01..0'},
+  {name: 'a[]', wave: 'x.=...', phase: 0.8},
+  {name: 'd[]', wave: 'x.=...', phase: 0.8},
+  {name: 'we[]', wave: 'x.=...', phase: 0.8},
+  {},
+  {name: 'clk', wave: '0.1.0'},
+  {name: 'q[]', wave: 'x..=..', phase: 0.4},
+  {},
+  {name: 'out_latch', wave: '0..10'},
+]}
+
+shift_out:
+----------
+{signal: [
+  {name: 'out_l2s', wave: 'x.1.0..|....', phase: 0.6},
+  {name: 'out_shift', wave: 'lp.|..', period: 2},
+  {},
+  {name: 'out_srout', wave: 'x..3.4.2|6.7.', phase: 0.7},
+]}
+
+delay_cal:
+----------
+{signal: [
+  {name: 'clk', wave: 'lPl'},
+  {},
+  {name: 'in_latch', wave: '01.', phase: 0.4},
+  {name: 'out_sr[0]', wave: 'x1.'},
+  {},
+  {name: 'in_latch', wave: '0.1.', phase: 0.9},
+  {name: 'out_sr[0]', wave: 'x0.'},
+  {},
+  {name: 'out_latch', wave: '01.', phase: 0.4},
+  {name: 'out_sr[1]', wave: 'x1.'},
+  {},
+  {name: 'out_latch', wave: '0.1.', phase: 0.9},
+  {name: 'out_sr[1]', wave: 'x0.'},
+]}

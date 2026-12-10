@@ -1,7 +1,21 @@
-/PerfStructures.*
-*.spi
-*.raw
-*.log
-/run_all_tb.sh
+/PerfStructures*
+/testbenches
+/raw
+/data
+/log
+
+/SPBlocks*
+/DPBlocks*
+/*.yml
+*.inf
+*.lib
+*.cns
+*.dtx
+*.rcx
+*.rep
+*.loop
+*.stat
+*.stm
+*.tcl
 
 /lvs

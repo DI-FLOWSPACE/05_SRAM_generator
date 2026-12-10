@@ -1,6 +1,6 @@
 # SRAM Bit Cell Test Chip
 
-This folder contains the source code for the Nov. 22, 2024 test chip tape-out.
+This folder contains the source code for the Nov. 22, 2024 test chip tape-out. It uses the latest version of submodules and resulting design may deviate from the tape-out. If one want the exact same layout as on the tape-out one needs to switch to [FlowSpace/TO_Nov2024 branch](https://github.com/DI-FLOWSPACE/05_SRAM_generator/tree/FlowSpace/TO_Nov2024/sramcell_testchip) and follow the instructions in that version of this file.
 
 ## Setup
 
@@ -55,3 +55,11 @@ The script `generate_layout.py` is used to generate the test structure. It can b
     % pdm generate
 
 Simulations are run for generating some of the documentation. This simulation that a ngspice binary with the propoer models for IHPSG13G2 is available in your path.
+
+Density checks are failing; filed [issue IHP-Open-PDK#1372](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/1372).
+
+When running the DRC with latest version of the submodules some DRC errors were seen. There are min. Metal1 space error but they only seem ot be in structures using oldsramtech so it seems a problem with that. For future use it seems best to remove the structures using oldsramtech. There are also min. Metal2 and Metal3 spacing errors and this seems to be a propblem with the connected out cell and the connection to it. This issue has been filed as [c4m-flexcell#4](https://gitlab.com/Chips4Makers/c4m-flexmem/-/work_items/4).
+
+`pdm designsim` fails as the python notebooks in the PDK seems to not be up to date.  This issue has been filed as [c4m-pdk-ihpsg13g2#](https://gitlab.com/Chips4Makers/c4m-pdk-ihpsg13g2/-/work_items/7).
+
+Currently no proper LVS is in place for this design so this is likely one of the things to do befire doing a new tape-out with this structure. It should not be a huge task when at the other testchip that have LVS checks.

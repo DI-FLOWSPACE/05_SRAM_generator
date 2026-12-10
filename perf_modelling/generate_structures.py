@@ -9,28 +9,40 @@ from pdkmaster.design import circuit as _ckt, library as _lbry, factory as _fab
 from pdkmaster.io.klayout import merge, export2db
 
 from c4m.flexmem import (
-    ClockGenSpecification, NMOSSpecification, PMOSSpecification, PrechargeSpecification, WriteDriveSpecification,
+    NMOSSpecification, PMOSSpecification, PrechargeSpecification, RWSpecification,
     WLDriverSpecification, ColMuxSpecification, DecoderSpecification,
 )
 from c4m.pdk.ihpsg13g2 import (
     tech, cktfab, netlistfab, layoutfab, gds_layers, textgds_layers,
-    CellFactory, StdCellFactory, SPSRAMFactory,
-    spicecorners, prims_spiceparams,
+    Library, CellFactory, SPSRAMFactory,
 )
 
 import pya
 pya: Any
 
+from config import *
+
+
 prims = tech.primitives
 m2 = cast(_prm.MetalWire, prims["Metal2"])
 m3 = cast(_prm.MetalWire, prims["Metal3"])
 
-structlib = _lbry.Library(name="PerfStructures", tech=tech)
+structlib = Library(name="PerfStructures")
 
 cellfab = CellFactory(lib=structlib)
 sp6tfab = SPSRAMFactory(
     lib=structlib, cktfab=cktfab, layoutfab=layoutfab,
 )
+stdcell_fab = sp6tfab.stdcellfab
+
+inv1 = stdcell_fab.inv()
+inv2 = stdcell_fab.inv(drive=2)
+inv3 = stdcell_fab.inv(drive=3)
+inv4 = stdcell_fab.inv(drive=4)
+buf1 = stdcell_fab.buf()
+buf2 = stdcell_fab.buf(drive=2)
+buf3 = stdcell_fab.buf(drive=3)
+buf4 = stdcell_fab.buf(drive=4)
 
 
 def init_nodes(*,
@@ -87,13 +99,10 @@ def array_conn(sub_cell: _fab.FactoryCell):
 
     return cell
 
-bitarray_columnss = tuple(2**n for n in range(4, 10 + 1))
-bitarray_rowss = tuple(2**n for n in range(4, 10 + 1))
 bitarray_cols = tuple(
     array_conn(sp6tfab.bitarray(rows=4, columns=columns, outer_bulkconn=True))
     for columns in bitarray_columnss
 )
-bitarray_rowss = tuple(2**n for n in range(4, 10 + 1))
 bitarray_rows = tuple(
     array_conn(sp6tfab.bitarray(rows=2**p, columns=4, outer_bulkconn=True))
     for p in range(4, (10 + 1))
@@ -105,10 +114,10 @@ print("Generating word line drivers")
 ###
 wldrivers = tuple(
     sp6tfab.wordlinedriver(spec=WLDriverSpecification(
-        nmos_spec=NMOSSpecification(w=(2**n)*0.25),
-        pmos_spec=PMOSSpecification(w=2*(2**n)*0.25),
+        nmos_spec=NMOSSpecification(w=d*0.25),
+        pmos_spec=PMOSSpecification(w=2*d*0.25),
     ))
-    for n in range(1, 5)
+    for d in wldriver_buf_drives
 )
 for wldriver in wldrivers:
     wldriver.layout
@@ -118,11 +127,8 @@ for wldriver in wldrivers:
 print("Generating clock generators")
 ###
 nonovlclocks = tuple(
-    sp6tfab.nonoverlapclock(spec=ClockGenSpecification(
-        stages=stages, in_1row=True,
-        prechargen_drive=3, decodeclk_drive=1, columnclk_drive=1, wlen_drive=4, ween_drive=1
-    ))
-    for stages in range(4, 13, 2)
+    sp6tfab.nonoverlapclock(stages=stages, in_1row=True, mirror_x=False)
+    for stages in nonovl_stagess
 )
 for cell in nonovlclocks:
     cell.layout
@@ -132,16 +138,16 @@ for cell in nonovlclocks:
 print("Generating column periphery")
 ###
 precharge_cells = tuple(
-    sp6tfab.precharge(spec=PrechargeSpecification(w=w)) for w in (0.30, 0.50, 0.75, 1.00)
+    sp6tfab.precharge(spec=PrechargeSpecification(w=w)) for w in pc_ws
 )
-writedrive_spec = WriteDriveSpecification(w=1.90)
+rw_spec = RWSpecification(writepd_spec=NMOSSpecification(w=1.90), senseamp_write_1row=True)
 
 colmux_spec = ColMuxSpecification(nmos_spec=NMOSSpecification(w=3.50), columns=4, single_row=True)
 colmux_cell = sp6tfab.colmux(spec=colmux_spec)
 columnperiphs_4cm = tuple(
     sp6tfab.columnperiphery(
         bits=2, precharge_cell=precharge_cell, colmux_cell=colmux_cell,
-        readwrite_cell=sp6tfab.readwrite(colmux_cell=colmux_cell, spec=writedrive_spec)
+        readwrite_cell=sp6tfab.readwrite(colmux_cell=colmux_cell, spec=rw_spec)
     )
     for precharge_cell in precharge_cells
 )
@@ -151,7 +157,7 @@ colmux_cell = sp6tfab.colmux(spec=colmux_spec)
 columnperiphs_8cm = tuple(
     sp6tfab.columnperiphery(
         bits=1, precharge_cell=precharge_cell, colmux_cell=colmux_cell,
-        readwrite_cell=sp6tfab.readwrite(colmux_cell=colmux_cell, spec=writedrive_spec)
+        readwrite_cell=sp6tfab.readwrite(colmux_cell=colmux_cell, spec=rw_spec)
     )
     for precharge_cell in precharge_cells
 )
@@ -164,7 +170,7 @@ for columnperiph in chain(columnperiphs_4cm, columnperiphs_8cm):
 print("Generating column decoders")
 ###
 columndecoders = (
-    sp6tfab.coldecoder(spec=DecoderSpecification(address_groups=(2,))),
+    sp6tfab.coldecoder(spec=DecoderSpecification(address_groups=(2,), rows=2)),
 )
 for columndecoder in columndecoders:
     columndecoder.layout
@@ -174,7 +180,7 @@ for columndecoder in columndecoders:
 print("Generating row decoders")
 ###
 rowdecspecs = tuple(
-    DecoderSpecification(address_groups=group)
+    DecoderSpecification(address_groups=group, rows=(3 if group[-1] == 2 else 2))
     for group in ((3,2), (3, 3), (3, 4))
 )
 wldriver_cell = sp6tfab.wordlinedriver(spec=WLDriverSpecification(
@@ -236,62 +242,61 @@ p = Path("./testbenches")
 if not p.exists():
     p.mkdir()
 
-from pdkmaster.io.spice import SpiceNetlistFactory
+from c4m.pdk.ihpsg13g2 import netlistfab
 
-spicefab = SpiceNetlistFactory(corners=spicecorners, params=prims_spiceparams)
-
-tb_lib = _lbry.Library(name="Testbenches", tech=tech)
+tb_lib = Library(name="Testbenches")
 tb_fab = CellFactory(lib=tb_lib)
-stdcell_fab = StdCellFactory(lib=cast(_lbry.RoutingGaugeLibrary, tb_lib), name_prefix="tb_")
-
-inv1 = stdcell_fab.inv()
-buf1 = stdcell_fab.buf()
-buf2 = stdcell_fab.buf(drive=2)
-buf3 = stdcell_fab.buf(drive=3)
-buf4 = stdcell_fab.buf(drive=4)
 
 clkfreq = 100e6
 clkperiod = 1/clkfreq
 ttrans = 0.2e-9
 
-tb_names: list[str] = []
+# global function
+def write_nl_corners(*, dut: _ckt.CircuitT, tb_txt: str):
+    for corner, vdd, temp in (("lvmos_tt", 1.2, 25), ("lvmos_ss", 0.9*1.2, 125), ("lvmos_ff", 1.1*1.2, -40)):
+        nl = str(netlistfab.top_circuit_testbench(dut,
+            include=Path("PerfStructures.spi"), add_subcircuits=False, inline_libs=tb_lib,
+            corner=corner,
+        ))
+
+        nl += f".param vdd={vdd}V\n"
+        nl += f".param temp={temp}\n"
+        nl += ".temp {temp}\n"
+        nl += "Vvss vss 0 0.0V\n"
+        nl += "Vdd vdd 0 {vdd}\n"
+        nl += tb_txt
+
+        with open(f"testbenches/{dut.name}_{corner}.spi", "w") as f:
+            f.write(nl)
 
 # inv1 for testing setup
 print("- inv1")
 tb_name = "inv1_tb"
 tb = tb_fab.new_cell(name=tb_name)
-tb_names.append(tb_name)
 ckt = tb.new_circuit()
 
 inst = ckt.instantiate(inv1, name="inv")
 for port in inst.ports:
     ckt.new_net(name=port.name, external=False, childports=port)
 
-nl = spicefab.export_top_circuit(ckt, corner="lvmos_tt")
-nl += dedent(
+write_nl_corners(dut=ckt, tb_txt=dedent(
     f"""
-    Vvss vss 0 0.0V
-    Vvdd vdd 0 1.2V
-    Vi i 0 PWL(0.0 0.0V {clkperiod} 1.2V)
+    Vi i 0 PWL(0.0 0.0V {clkperiod} {{vdd}})
     Cnq nq 0 10fF
 
     .tran {ttrans} {2*clkperiod}
     """
-)
-
-with open(f"testbenches/{ckt.name}.spi", "w") as f:
-    f.write(nl)
+))
 
 # word line sizing
 print("- word line sizing")
 rowdecnand3 = structlib.cells["SP6TRowDecoderNand3X2"]
 for n, (wldriver, bitarray) in enumerate(product(wldrivers, bitarray_cols)):
-    n_array = n//len(wldrivers)
+    n_array = n%len(bitarray_cols)
     columns = bitarray_columnss[n_array]
 
     tb_name = f"{wldriver.name}_{bitarray.name}_tb"
     tb = tb_fab.new_cell(name=tb_name)
-    tb_names.append(tb_name)
     ckt = tb.new_circuit()
 
     wldriver_inst = ckt.instantiate(wldriver, name="wldriver")
@@ -328,45 +333,38 @@ for n, (wldriver, bitarray) in enumerate(product(wldrivers, bitarray_cols)):
         )
     )
 
-    nl = spicefab.export_top_circuit(
-        ckt, corner="lvmos_tt", include="PerfStructures.spi", inline_libs=tb_lib,
-    )
-
-    nl += dedent(
+    nl = dedent(
         f"""
-        Vvss vss 0 0V
-        Vvdd vdd 0 1.2V
-        Vwl_en wl_en 0 PULSE(0V 1.2V {0.1*clkperiod} {ttrans:.6f} {ttrans:.6f} {clkperiod/2 - ttrans} {clkperiod})
+        Vwl_en wl_en 0 PULSE(0V {{vdd}} {0.1*clkperiod} {ttrans:.6f} {ttrans:.6f} {clkperiod/2 - ttrans} {clkperiod})
         """
     )
     for out_net in out_nets:
         nl += f"R{out_net.name} {out_net.name} vdd 1e6\n"
     nl += "\n".join(init_nodes(
         spec={
-            "SP6TCell": (("bit", "0.0V"), ("bit_n", "1.2V"))
+            "SP6TCell": (("bit", "0.0V"), ("bit_n", "{vdd}"))
         }, ckt=ckt, path="",
     )) + "\n"
     nl += "".join(
         dedent(
             f"""\
-            .ic v(bl[{column}])=1.2V
-            .ic v(bl_n[{column}])=1.2V
+            .ic v(bl[{column}])={{vdd}}
+            .ic v(bl_n[{column}])={{vdd}}
             """
         )
         for column in range(columns)
     )
     nl += dedent(
         f"""\
-        .ic v(wl_n)=1.2V
-        .ic v(wl_n[1])=1.2V
+        .ic v(wl_n)={{vdd}}
+        .ic v(wl_n[1])={{vdd}}
         .save all
         .option klu method=gear
         .tran {ttrans/2} {3*clkperiod} uic
         """
     )
 
-    with open(f"testbenches/{ckt.name}.spi", "w") as f:
-        f.write(nl)
+    write_nl_corners(dut=ckt, tb_txt=nl)
 
 
 # bit line length
@@ -374,7 +372,6 @@ print("- bit line length")
 for bitarray, columnperiph in product(bitarray_rows, columnperiphs_4cm):
     tb_name = f"{bitarray.name}_{columnperiph.name}_tb"
     tb = tb_fab.new_cell(name=tb_name)
-    tb_names.append(tb_name)
     ckt = tb.new_circuit()
 
     columnperiph_inst = ckt.instantiate(columnperiph, name="colperiph")
@@ -436,38 +433,33 @@ for bitarray, columnperiph in product(bitarray_rows, columnperiphs_4cm):
 
     for port in out_ports:
         ckt.new_net(name=port.name, external=False, childports=port)
-    nl = spicefab.export_top_circuit(
-        ckt, corner="lvmos_tt", include="PerfStructures.spi", inline_libs=tb_lib,
-    )
 
     # Using double clock period for having full unload for the long bit lines
-    nl += dedent(
+    nl = dedent(
         f"""
-        Vvss vss 0 0V
-        Vvdd vdd 0 1.2V
-        Vwl[0] wl[0] 0 PULSE(0V 1.2V {clkperiod} {ttrans:.6f} {ttrans:.6f} {clkperiod - ttrans} {2*clkperiod})
-        Vprecharge_n precharge_n 0 PULSE(1.2V 0.0V {0.05*clkperiod} {ttrans:.6f} {ttrans:.6f} {0.9*clkperiod - ttrans} {2*clkperiod})
+        Vwl[0] wl[0] 0 PULSE(0V {{vdd}} {clkperiod} {ttrans:.6f} {ttrans:.6f} {clkperiod - ttrans} {2*clkperiod})
+        Vprecharge_n precharge_n 0 PULSE({{vdd}} 0.0V {0.05*clkperiod} {ttrans:.6f} {ttrans:.6f} {0.9*clkperiod - ttrans} {2*clkperiod})
         """
     )
     for port in out_ports:
         nl += f"R{port.name} {port.name} vdd 1e6\n"
     nl += "\n".join(init_nodes(
         spec={
-            "SP6TCell": (("bit", "0.0V"), ("bit_n", "1.2V")),
+            "SP6TCell": (("bit", "0.0V"), ("bit_n", "{vdd}")),
             "dff_x1": (("_dff_s", "0.0V"),),
         }, ckt=ckt, path="",
     )) + "\n"
     nl += dedent(
-        f""".ic v(q[0])=1.2V
-        .ic v(q[1])=1.2V
-        .ic v(bl[0])=1.2V
-        .ic v(bl_n[0])=1.2V
-        .ic v(bl[1])=1.2V
-        .ic v(bl_n[1])=1.2V
-        .ic v(bl[2])=1.2V
-        .ic v(bl_n[2])=1.2V
-        .ic v(bl[3])=1.2V
-        .ic v(bl_n[3])=1.2V
+        f""".ic v(q[0])={{vdd}}
+        .ic v(q[1])={{vdd}}
+        .ic v(bl[0])={{vdd}}
+        .ic v(bl_n[0])={{vdd}}
+        .ic v(bl[1])={{vdd}}
+        .ic v(bl_n[1])={{vdd}}
+        .ic v(bl[2])={{vdd}}
+        .ic v(bl_n[2])={{vdd}}
+        .ic v(bl[3])={{vdd}}
+        .ic v(bl_n[3])={{vdd}}
 
         .save all
         .option klu method=gear
@@ -475,16 +467,13 @@ for bitarray, columnperiph in product(bitarray_rows, columnperiphs_4cm):
         """
     )
 
-    with open(f"testbenches/{ckt.name}.spi", "w") as f:
-        f.write(nl)
-
+    write_nl_corners(dut=ckt, tb_txt=nl)
 
 # nonovlclk
 print("- nonovlclk")
 for nonovlclk in nonovlclocks:
     tb_name = f"{nonovlclk.name}_tb"
     tb = tb_fab.new_cell(name=tb_name)
-    tb_names.append(tb_name)
     ckt = tb.new_circuit()
 
     out_ports = []
@@ -502,15 +491,9 @@ for nonovlclk in nonovlclocks:
             out_ports.append(port.name)
         ckt.new_net(name=port.name, external=False, childports=childports)
 
-    nl = spicefab.export_top_circuit(
-        ckt, corner="lvmos_tt", include="PerfStructures.spi", inline_libs=tb_lib,
-    )
-
-    nl += dedent(
+    nl = dedent(
         f"""
-        Vvss vss 0 0V
-        Vvdd vdd 0 1.2V
-        Vclk_n clk_n 0 PULSE(1.2V 0V 0.0 {ttrans:.6f} {ttrans:.6f} {clkperiod/2 - ttrans} {clkperiod})
+        Vclk_n clk_n 0 PULSE({{vdd}} 0V 0.0 {ttrans:.6f} {ttrans:.6f} {clkperiod/2 - ttrans} {clkperiod})
         """
     )
     for out_port in out_ports:
@@ -523,8 +506,7 @@ for nonovlclk in nonovlclocks:
         """
     )
 
-    with open(f"testbenches/{ckt.name}.spi", "w") as f:
-        f.write(nl)
+    write_nl_corners(dut=ckt, tb_txt=nl)
 
 
 # column periphery
@@ -543,9 +525,8 @@ for columnperiph, n_inst, buf in product(
     (1, 2, 4, 8, 12, 16, 24, 32),
     (buf1, buf2, buf3, buf4),
 ):
-    tb_name = f"{columnperiph.name}_{n_inst}X_{buf.name[3:]}_tb"
+    tb_name = f"{columnperiph.name}_{n_inst}X_{buf.name}_tb"
     tb = tb_fab.new_cell(name=tb_name)
-    tb_names.append(tb_name)
     ckt = tb.new_circuit()
 
     colmux = columnperiph.colmux
@@ -626,38 +607,32 @@ for columnperiph, n_inst, buf in product(
             *(periph_inst.ports[f"mux[{n}]"] for periph_inst in periph_insts),
         ))
 
-    nl = spicefab.export_top_circuit(
-        ckt, corner="lvmos_tt", include="PerfStructures.spi", inline_libs=tb_lib,
-    )
-
     a_pwl = (
         f"0.0 0.0V"
-        f" {0.75*clkperiod} 0.0V {0.75*clkperiod + ttrans} 1.2V"
-        f" {1.75*clkperiod} 1.2V {1.75*clkperiod + ttrans} 0.0V"
+        f" {0.75*clkperiod} 0.0V {0.75*clkperiod + ttrans} {{vdd}}"
+        f" {1.75*clkperiod} {{vdd}} {1.75*clkperiod + ttrans} 0.0V"
     )
     clk_pre2_pwl = (
-        f"0.0 0.0 {ttrans} 1.2V"
-        f" {0.5*clkperiod} 1.2V {0.5*clkperiod + ttrans} 0.0V"
-        f" {clkperiod} 0.0 {clkperiod + ttrans} 1.2V"
-        f" {1.5*clkperiod} 1.2V {1.5*clkperiod + ttrans} 0.0V"
-        f" {2*clkperiod} 0.0 {2*clkperiod + ttrans} 1.2V"
-        f" {2.5*clkperiod} 1.2V {2.5*clkperiod + ttrans} 0.0V"
+        f"0.0 0.0 {ttrans} {{vdd}}"
+        f" {0.5*clkperiod} {{vdd}} {0.5*clkperiod + ttrans} 0.0V"
+        f" {clkperiod} 0.0 {clkperiod + ttrans} {{vdd}}"
+        f" {1.5*clkperiod} {{vdd}} {1.5*clkperiod + ttrans} 0.0V"
+        f" {2*clkperiod} 0.0 {2*clkperiod + ttrans} {{vdd}}"
+        f" {2.5*clkperiod} {{vdd}} {2.5*clkperiod + ttrans} 0.0V"
     )
     # Start with precharging which means 0V for precharge_n
     prechargen_pre2_pwl = (
         f"0.0 0.0V"
-        f" {3*clkperiod} 0.0V {3*clkperiod + ttrans} 1.2V"
-        f" {3.5*clkperiod} 1.2V {3.5*clkperiod + ttrans} 0.0V"
+        f" {3*clkperiod} 0.0V {3*clkperiod + ttrans} {{vdd}}"
+        f" {3.5*clkperiod} {{vdd}} {3.5*clkperiod + ttrans} 0.0V"
     )
-    nl += "\n".join(init_nodes(
+    nl = "\n".join(init_nodes(
         spec={
             "SP6TDec_dff_x1": (("_dff_s", "0.0V"),),
         }, ckt=ckt, path="",
     )) + "\n"
     nl += dedent(
         f"""
-        Vvss vss 0 0V
-        Vvdd vdd 0 1.2V
         Va a 0 PWL({a_pwl})
         Vclk_pre2 clk_pre2 0 PWL({clk_pre2_pwl})
         Vprechargen_pre2 prechargen_pre2 0 PWL({prechargen_pre2_pwl})
@@ -673,8 +648,7 @@ for columnperiph, n_inst, buf in product(
         """
     )
 
-    with open(f"testbenches/{ckt.name}.spi", "w") as f:
-        f.write(nl)
+    write_nl_corners(dut=ckt, tb_txt=nl)
 
 
 # row decoders
@@ -682,28 +656,47 @@ print("- row decoders")
 # Clock same value in a; three cycle 0, 1, 0;
 # Do this first with wl_en high to get a -> wl delay
 # then pulse wl_en to also get wl_en -> wl delay
-for n_rowdecoder, buf in product(range(len(rowdecoders)), (buf1, buf2)):
+for n_rowdecoder, driver in product(
+    range(len(rowdecoders)),
+    (buf1, buf2, buf3, buf4, inv1, inv2, inv3, inv4),
+):
     rowdecoder = rowdecoders[n_rowdecoder]
     wldrivecol = wldrivecols[n_rowdecoder]
 
-    tb_name = f"{rowdecoder.name}_{buf.name[3:]}_tb"
+    is_buf = driver.name.startswith("buf")
+
+    tb_name = f"{rowdecoder.name}_{driver.name}_tb"
     tb = tb_fab.new_cell(name=tb_name)
-    tb_names.append(tb_name)
     ckt = tb.new_circuit()
 
     inst = ckt.instantiate(rowdecoder, name="dec")
-    clkbuf1_inst = ckt.instantiate(buf, name="clkbuf1")
     clkbuf2_inst = ckt.instantiate(buf1, name="clkbuf2")
-    wlenbuf1_inst = ckt.instantiate(buf, name="wlenbuf1")
     wlenbuf2_inst = ckt.instantiate(buf1, name="wlenbuf2")
-    cell_insts = (clkbuf1_inst, clkbuf2_inst, wlenbuf1_inst, wlenbuf2_inst)
+
+    if is_buf:
+        clkdriveout_inst = clkdrivein_inst = ckt.instantiate(driver, name="clkbuf")
+        wlendriveout_inst = wlendrivein_inst = ckt.instantiate(driver, name="wlendrive")
+        cell_insts = (clkdrivein_inst, clkbuf2_inst, wlendrivein_inst, wlenbuf2_inst)
+    else:
+        clkdrivein_inst = ckt.instantiate(inv1, name="clkinv1")
+        clkdriveout_inst = ckt.instantiate(driver, name="clkinv2")
+        wlendrivein_inst = ckt.instantiate(inv1, name="wleninv1")
+        wlendriveout_inst = ckt.instantiate(driver, name="wleninv2")
+        cell_insts = (clkdrivein_inst, clkdriveout_inst, clkbuf2_inst, wlendrivein_inst, wlendriveout_inst, wlenbuf2_inst)
+
+        ckt.new_net(name="clk_pre1_n", external=False, childports=(
+            clkdrivein_inst.ports["nq"], clkdriveout_inst.ports["i"],
+        ))
+        ckt.new_net(name="wlen_pre1_n", external=False, childports=(
+            wlendrivein_inst.ports["nq"], wlendriveout_inst.ports["i"],
+        ))
 
     ckt.new_net(name="clk_pre1", external=False, childports=(
-        clkbuf2_inst.ports["q"], clkbuf1_inst.ports["i"],
+        clkbuf2_inst.ports["q"], clkdrivein_inst.ports["i"],
     ))
     ckt.new_net(name="clk_pre2", external=False, childports=clkbuf2_inst.ports["i"])
     ckt.new_net(name="wlen_pre1", external=False, childports=(
-        wlenbuf2_inst.ports["q"], wlenbuf1_inst.ports["i"],
+        wlenbuf2_inst.ports["q"], wlendrivein_inst.ports["i"],
     ))
     ckt.new_net(name="wlen_pre2", external=False, childports=wlenbuf2_inst.ports["i"])
 
@@ -715,9 +708,9 @@ for n_rowdecoder, buf in product(range(len(rowdecoders)), (buf1, buf2)):
         if port.name in ("vss", "vdd"):
             childports.extend(inst2.ports[port.name] for inst2 in cell_insts)
         elif port.name == "clk":
-            childports.append(clkbuf1_inst.ports["q"])
+            childports.append(clkdriveout_inst.ports["q" if is_buf else "nq"])
         elif port.name == "wl_en":
-            childports.append(wlenbuf1_inst.ports["q"])
+            childports.append(wlendriveout_inst.ports["q" if is_buf else "nq"])
         elif port.name.startswith("a["):
             a_ports.append(port)
             continue
@@ -726,32 +719,26 @@ for n_rowdecoder, buf in product(range(len(rowdecoders)), (buf1, buf2)):
         ckt.new_net(name=port.name, external=False, childports=childports)
     ckt.new_net(name="a", external=False, childports=a_ports)
 
-    nl = spicefab.export_top_circuit(
-        ckt, corner="lvmos_tt", include="PerfStructures.spi", inline_libs=tb_lib,
-    )
-
     a_pwl = (
         f"0.0 0.0V"
-        f" {0.75*clkperiod} 0.0V {0.75*clkperiod + ttrans} 1.2V"
-        f" {1.75*clkperiod} 1.2V {1.75*clkperiod + ttrans} 0.0V"
+        f" {0.75*clkperiod} 0.0V {0.75*clkperiod + ttrans} {{vdd}}"
+        f" {1.75*clkperiod} {{vdd}} {1.75*clkperiod + ttrans} 0.0V"
     )
     clk_pre2_pwl = (
-        f"0.0 0.0 {ttrans} 1.2V"
-        f" {0.5*clkperiod} 1.2V {0.5*clkperiod + ttrans} 0.0V"
-        f" {clkperiod} 0.0 {clkperiod + ttrans} 1.2V"
-        f" {1.5*clkperiod} 1.2V {1.5*clkperiod + ttrans} 0.0V"
-        f" {2*clkperiod} 0.0 {2*clkperiod + ttrans} 1.2V"
-        f" {2.5*clkperiod} 1.2V {2.5*clkperiod + ttrans} 0.0V"
+        f"0.0 0.0 {ttrans} {{vdd}}"
+        f" {0.5*clkperiod} {{vdd}} {0.5*clkperiod + ttrans} 0.0V"
+        f" {clkperiod} 0.0 {clkperiod + ttrans} {{vdd}}"
+        f" {1.5*clkperiod} {{vdd}} {1.5*clkperiod + ttrans} 0.0V"
+        f" {2*clkperiod} 0.0 {2*clkperiod + ttrans} {{vdd}}"
+        f" {2.5*clkperiod} {{vdd}} {2.5*clkperiod + ttrans} 0.0V"
     )
     wlen_pre2_pwl = (
-        f"0.0 1.2V {2.5*clkperiod} 1.2V {2.5*clkperiod + ttrans} 0.0V"
-        f" {3*clkperiod} 0.0V {3*clkperiod + ttrans} 1.2V"
-        f" {3.5*clkperiod} 1.2V {3.5*clkperiod + ttrans} 0.0V"
+        f"0.0 {{vdd}} {2.5*clkperiod} {{vdd}} {2.5*clkperiod + ttrans} 0.0V"
+        f" {3*clkperiod} 0.0V {3*clkperiod + ttrans} {{vdd}}"
+        f" {3.5*clkperiod} {{vdd}} {3.5*clkperiod + ttrans} 0.0V"
     )
-    nl += dedent(
+    nl = dedent(
         f"""
-        Vvss vss 0 0V
-        Vvdd vdd 0 1.2V
         Va a 0 PWL({a_pwl})
         Vclk_pre2 clk_pre2 0 PWL({clk_pre2_pwl})
         Vwlen_pre2 wlen_pre2 0 PWL({wlen_pre2_pwl})
@@ -767,13 +754,4 @@ for n_rowdecoder, buf in product(range(len(rowdecoders)), (buf1, buf2)):
         """
     )
 
-    with open(f"testbenches/{ckt.name}.spi", "w") as f:
-        f.write(nl)
-
-
-# run script
-print("- tb run script")
-with open("run_all_tb.sh", "w") as f:
-    f.write("#!/bin/sh\n")
-    for tb_name in tb_names:
-        f.write(f"./run_tb.sh {tb_name}\n")
+    write_nl_corners(dut=ckt, tb_txt=nl)

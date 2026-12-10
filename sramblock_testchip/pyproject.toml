@@ -38,6 +38,6 @@ dev = [
 generate = "./generate.sh"
 layout = "./generate_layout.py"
 fill = "./fill_design.sh"
-drc = "./run_drc.sh"
+drc = "./run_drc.sh SRAMBlocksTest_filled.gds.gz"
 lvs = "./run_lvs.sh"
 copy = "./copy.sh"

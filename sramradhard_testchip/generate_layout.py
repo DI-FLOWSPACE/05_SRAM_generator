@@ -3,7 +3,7 @@
 """This is the script to generate the layout of the single cell test structures. This file
 is planned to be submitted on Nov.'24 tape-out run of IHP SG13G2."""
 from pathlib import Path
-from typing import Any, cast
+from typing import Iterable, Any, cast
 
 from pdkmaster.technology import geometry as _geo, primitive as _prm
 from pdkmaster.design import layout as _lay, cell as _cel, library as _lbry, factory as _fab
@@ -1168,9 +1168,22 @@ kldb.write("RadHardSRAMTest_labels.oas", klsaveopt)
 
 # write netlist
 with open("RadHardSRAMTest_labels_nopadring.spi", "w") as f:
-    f.write(ihpsg13g2.netlistfab.export_library(
-        testlib, incl_dummysubcircuits=True,
-    ))
+    def postprocess() -> Iterable[str]:
+        disable = False
+        for line in ihpsg13g2.netlistfab.export_library(
+            testlib, incl_dummysubcircuits=True,
+        ).splitlines():
+            if not disable:
+                if not line.startswith((".subckt rsil", ".subckt rppd")):
+                    yield line
+                else:
+                    yield "* " + line
+                    disable = True
+            else:
+                yield "* " + line
+                disable = not line.startswith(".ends")
+
+    f.write("\n".join(postprocess()))
 
 print("Design with labels exported")
 
