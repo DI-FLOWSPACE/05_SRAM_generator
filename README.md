@@ -15,13 +15,13 @@ The latter four directories are also all the steps performed in this FlowSpace p
 
 ## Setup
 
-Currently this main branch contains the code for November 2024 tape-out; development for September 2025 tape-out is done on the `FlowSpace/dev` branch. This branch will be checked out by instructions below. Clone the repository with the wanted branch recursively as git submodules are used amd they need to be initialized and kept up to date:
+The main branch now reflects the state of repo at closure of this project. Clone the repository with recursively as git submodules are used amd they need to be initialized and kept up to date:
 
-    % git clone -b FlowSpace/dev --recursive git@github.com:DI-FLOWSPACE/05_SRAM_generator.git
+    % git clone --recursive git@github.com:DI-FLOWSPACE/05_SRAM_generator.git
 
-When updating code one should also update to the corresponding version of the git submodules.
+One can also do the same for a branch
 
-    % git pull --recurse-submodules
+    % git clone -b __BRANCH_NAME__ --recursive git@github.com:DI-FLOWSPACE/05_SRAM_generator.git
 
 A branch is kept for each of the tape-outs and each of them can be used to get repository in a state where the files for the tape-out can reporuduced. These are the branches:
 
@@ -63,7 +63,7 @@ Upstream projects to which code developed in this project has been comitted:
 All contributions done under the FlowSpace project used the `staf.verhaegen@chipflow.io` email address ([github account](https://github.com/stafverhaegen-chipflow), [gitlab account](https://gitlab.com/stafverhaegen-chipflow)).
 You can look at the git history of the `.gitmodules` file to see the evolution of the dependencies in this project. In commit 359d89b the switch from FlowSpace forks to upstream repo was done.
 
-During this project also development was started on development a memory compiler and this can be found in the [c4m-arrakeen-memgenn repository](https://gitlab.com/Chips4Makers/c4m-arrakeen-memgen). The compiler wit the state as at closure of the SRAM development in the FlowSpace project is the [flowspace261112 tag](https://gitlab.com/Chips4Makers/c4m-arrakeen-memgen/-/tree/flowspace261112?ref_type=tags) on the [flowspace branch](https://gitlab.com/Chips4Makers/c4m-arrakeen-memgen/-/tree/flowspace?ref_type=heads). As explained in the `README.md` you can run that version of the compiler with the follow command if you have `uv` installed:
+During this project also development was started on a memory generator and this can be found in the [c4m-arrakeen-memgenn repository](https://gitlab.com/Chips4Makers/c4m-arrakeen-memgen). The compiler wit the state as at closure of the SRAM development in the FlowSpace project is the [flowspace261112 tag](https://gitlab.com/Chips4Makers/c4m-arrakeen-memgen/-/tree/flowspace261112?ref_type=tags) on the [flowspace branch](https://gitlab.com/Chips4Makers/c4m-arrakeen-memgen/-/tree/flowspace?ref_type=heads). As explained in the `README.md` you can run that version of the compiler with the follow command if you have `uv` installed:
 
     % uvx --refresh git+https://gitlab.com/Chip4Makers/c4m-arrakeen-memgen@flowspace261112
 
